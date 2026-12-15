@@ -29,6 +29,12 @@ def admin_token(store=None):
     return next(k for k, v in store["tokens"].items() if v["group"] == "admin")
 
 
+def fetch(admin, timeout=60, **params):
+    """GET upload.php as the admin. The token goes in the X-Lexic-Key header, never in the URL (URLs end up in logs)."""
+    req = urllib.request.Request(BASE + "?" + urllib.parse.urlencode(params), headers={"X-Lexic-Key": admin})
+    return urllib.request.urlopen(req, timeout=timeout)
+
+
 def refresh_tokens(quiet=False, timeout=30):
     """Replace the local token store with the server's copy. Returns (ok, message).
     Downloads to a temp file, checks it parses and still carries an admin token, then renames it over the
@@ -40,8 +46,7 @@ def refresh_tokens(quiet=False, timeout=30):
         return False, f"local token store unreadable ({e}); nothing refreshed"
     tmp = STORE.with_suffix(".json.tmp")
     try:
-        url = BASE + "?" + urllib.parse.urlencode(dict(k=admin, get="collect-tokens.json"))
-        with urllib.request.urlopen(url, timeout=timeout) as r: data = r.read()
+        with fetch(admin, timeout, get="collect-tokens.json") as r: data = r.read()
         new = json.loads(data)
         if "tokens" not in new or admin not in new["tokens"]:
             return False, "server reply is not a token store with the admin token; local copy kept"
@@ -62,8 +67,7 @@ def main():
         ok, msg = refresh_tokens(); print(msg) if not ok else None; sys.exit(0 if ok else 1)
     store = json.load(open(STORE))
     admin = admin_token(store)
-    q = lambda **kw: BASE + "?" + urllib.parse.urlencode(dict(k=admin, **kw))
-    lst = json.load(urllib.request.urlopen(q(list=1)))
+    with fetch(admin, list=1) as r: lst = json.load(r)
     if not lst.get("ok"): sys.exit(lst)
     # deletions requested by contributors: remove every local trace (recordings, corpus/alignments, tables, report, registry entry)
     import shutil
@@ -84,7 +88,8 @@ def main():
         if dst.exists() and dst.stat().st_size == f["bytes"]: continue
         dst.parent.mkdir(parents=True, exist_ok=True)
         try:
-            urllib.request.urlretrieve(q(get=f["path"]), dst); got += 1
+            with fetch(admin, 300, get=f["path"]) as r, open(dst, "wb") as out: shutil.copyfileobj(r, out)
+            got += 1
             print(f"  {f['path']}  {f['bytes']/1048576:.1f} MB")
         except Exception as e:
             print(f"  FAILED {f['path']}: {e}")
