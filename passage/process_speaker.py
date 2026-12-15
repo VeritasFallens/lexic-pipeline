@@ -14,8 +14,8 @@ One command from a contributor's uploads to a live report.
               --dry-run         print the plan, run nothing
 
 Steps, each skipped when its output is newer than its inputs (and than the script that makes it):
-  stage -> align passage (MFA) -> transcribe talks (Whisper) -> align talks (MFA) -> gate (frame model) ->
-  score (per part / per talk) -> merge -> register -> report -> push
+  stage -> reading check (Whisper) -> align passage (MFA) -> transcribe talks (Whisper) -> align talks (MFA) ->
+  gate (frame model) -> score (per part / per talk) -> merge -> register -> features -> report + inspector -> push
 Runs with plain `python3`; each step is executed inside the right micromamba env (aligner / ssl-cuda / ssl).
 Everything is written under passage/v3run/speakers/<tag>/ with the layout the rest of the tooling expects.
 """
@@ -201,9 +201,8 @@ def mono_for(tag, entry):
 
 def ensure_features(tag, e, say=print):
     # Rebuild the feature table when anything it is computed from is newer: the code (features.py and the two modules it
-    # imports) AND the speaker's own tables and the word-list maps. Before 2026-12-10 only features.py counted, so a
-    # re-score (new token tables, same code) left features.json -- which the report reads its contrasts from -- stale:
-    # the local tables were from 2026-11-01/09 against token tables re-scored 2026-11-30 (TASKS 24 finding).
+    # imports) AND the speaker's own tables and the word-list maps. Checking the code alone is not enough: a re-score
+    # (new token tables, same code) would leave features.json -- which the report reads its contrasts from -- stale.
     fp = SPK / tag / "features.json"
     f_ins = [ROOT / "passage" / n for n in ("features.py", "place_sets.py", "separations.py", "wordlist.json", "wordlist_sets.json")]
     f_ins += [ROOT / e[k] for k in ("passage", "wordlist", "mono") if e.get(k)]
@@ -217,7 +216,7 @@ def report_and_push(tag, no_push, say=print):
     if mono: args += ["--mono", mono]
     if e.get("wordlist") and (ROOT / e["wordlist"]).exists(): args += ["--wordlist", ROOT / e["wordlist"]]
     run("ssl", *args)
-    # speech-inspector bundles (TASKS 23), beside the report so sync.sh, the mirror and push_report carry them. Rebuilt
+    # speech-inspector bundles, written beside the report so whatever copies the report folder carries them. Rebuilt
     # with every report (the bundle copies the report's space; a few seconds a speaker). Needs the speaker's staged parts
     # and alignments, which only the machine that aligned them has: elsewhere it fails, and the report goes out without
     # them -- never a reason to hold a report back.
@@ -276,8 +275,8 @@ def main():
     if a.refresh_reports and not a.dry_run:
         reg = json.load(open(REG)); print(f"== refreshing {len(reg)} reports (pool changed)")
         # every speaker's feature table first: a report reads the OTHER speakers' features.json (group medians, feature
-        # distance), so rebuilding them one report at a time left the early reports reading stale tables (found
-        # 2026-12-10 by the TASKS 25 run: committed reports differed from a clean rebuild in feature_distance)
+        # distance), so rebuilding them one report at a time would leave the early reports reading stale tables (they
+        # then differ from a clean rebuild in feature_distance)
         for t in reg:
             try: ensure_features(t, reg[t], say=lambda m, t=t: print(f"  [{t}] {m}"))
             except Exception as e: print(f"  [{t}] features FAILED: {e}")

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-G1, second segmenter -- charsiu frame-classification aligner (wav2vec2-base,
+Alignment gate: a second segmenter -- the charsiu frame-classification aligner (wav2vec2-base,
 10 ms frames, 42 CMU labels, DENSE per-frame posteriors, no CTC blank).
 
 Unlike a CTC model this gives real segment boundaries: we Viterbi-align the
@@ -14,8 +14,12 @@ Per MFA phone interval we record:
   * ssl_top  = the modal argmax label inside MFA's interval
 and, with --hand (L2-ARCTIC annotation/), the hand boundaries + error tags.
 
-    micromamba run -n ssl python g1/framecheck.py --corpus g1/corpus-es \
-        --aligned g1/aligned-es --hand l2/arctic --out g1/es_fc.tsv
+    micromamba run -n ssl python g1/framecheck.py --corpus CORPUS --aligned MFA_OUTPUT --out gate.tsv \
+        [--hand L2_ARCTIC_ROOT]      # optional: also compare both aligners with hand-labelled boundaries
+
+score_passage3.py --gate reads the output: a vowel whose MFA and frame-model boundaries disagree by more than
+max(30 ms, 20 % of the vowel) is gated out, and a vowel MFA collapsed to its 20 ms minimum is re-cut from this
+model's span.
 """
 import argparse, csv, json, re, sys
 from pathlib import Path

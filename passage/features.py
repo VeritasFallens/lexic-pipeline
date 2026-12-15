@@ -4,11 +4,11 @@ The feature registry: what is measured about a speaker's vowel system, declared 
 
     python3 passage/features.py <tag>              # -> passage/v3run/speakers/<tag>/features.json, prints the table
     python3 passage/features.py --all              # every registered speaker
-    python3 passage/features.py --matrix out.tsv   # speakers x features matrix for the pool analyses (G3)
+    python3 passage/features.py --matrix out.tsv   # speakers x features matrix for the pool analyses (group placement)
     python3 passage/features.py --check <tag>      # compare with the numbers in the speaker's report.json
 
 Purpose. The pipeline already measures every token; the report then computes contrasts, positions, glides and context
-splits in a dozen separate places, and every accent write-up in the log repeats those computations by hand. This module
+splits in a dozen separate places, and accent write-ups repeated those computations by hand. This module
 is the one place such measurements are defined. Each FEATURE is a measurement instrument -- a contrast between two
 lexical sets, a set's position on an axis, a vowel's movement, an F3 drop, a context split -- with its sources, cues and
 verdict rules declared. The registry says WHAT is measured and HOW (phonetics; stable); it never says which accent has
@@ -17,7 +17,7 @@ which feature (that is the pool's data, measured per accent from its speakers). 
 Output per speaker: a table of records of one shape:
     {name, kind, value, unit, n, ci, p, verdict, cues, source, evidence}
 value is a number (z, Hz, ms); verdict is derived from value/n/p by the same rules as the reports and kept separate from
-the value so G3 can use the number and the page the label. evidence names the sets, contexts and token counts behind it.
+the value so the group placement can use the number and the page the label. evidence names the sets, contexts and token counts behind it.
 
 Schema version: accent-coach-features/1 (2026-10-14).
 """
@@ -27,7 +27,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]; V = ROOT / "passage/v3run"
-FD = Path(os.environ.get("AC_FEATURES_DIR") or V / "speakers")   # where features.json is written and read; override for scratch runs (TASKS 24)
+FD = Path(os.environ.get("AC_FEATURES_DIR") or V / "speakers")   # where features.json is written and read; override for scratch runs
 sys.path.insert(0, str(ROOT / "passage"))
 from separations import sep as mahal_sep, PAIRS as SEP_PAIRS, native_pool as nat_sep_pool
 import place_sets as P
@@ -67,7 +67,7 @@ def load_rows(path, keep_gated_rsets=False, wordlist=False):
 class Space:
     """A speaker's own Lobanov space from their passage tokens; maps any token (passage, list, talk) into it."""
     def __init__(s, passage_rows):
-        s.m, s.sd = P.frame([(r["set"], (float(r["f1"]), float(r["f2"]))) for r in passage_rows])   # place_sets.NORM: tokens or set means (TASKS 24)
+        s.m, s.sd = P.frame([(r["set"], (float(r["f1"]), float(r["f2"]))) for r in passage_rows])   # place_sets.NORM: tokens or set means
         # duration frame stays token-weighted: it only enters the 3-D Mahalanobis separation, which no affine rescaling changes
         d = np.log([float(r["dur"]) for r in passage_rows if float(r["dur"]) > 0]); s.dm, s.ds = d.mean(), d.std() + 1e-9
         s.norm = dict(f1_mean=float(s.m[0]), f1_sd=float(s.sd[0]), f2_mean=float(s.m[1]), f2_sd=float(s.sd[1]), n_tokens=len(passage_rows), **({} if P.NORM == "tokens" else dict(method=P.NORM)))
@@ -123,7 +123,7 @@ class Contrast:
                        evidence=dict(words=[sorted({r["word"] for r in ra}), sorted({r["word"] for r in rb})]))
         # A tense/lax pair (KIT–FLEECE, FOOT–GOOSE) may be called "merged" only with >= 10 tokens a side: with fewer, one or
         # two swapped tokens in the smaller set drag it onto its neighbour (one speaker's FLEECE: 9 kept of 24, two swaps,
-        # "merged" for a native New Yorker -- log 2026-10-25). Other pairs keep the >= 8 rule. Token counts, not nativeness.
+        # "merged" for a native New Yorker). Other pairs keep the >= 8 rule. Token counts, not nativeness.
         min_merge = 10 if {s.a, s.b} in ({"KIT", "FLEECE"}, {"FOOT", "GOOSE"}) else 8
         verdict2 = "distinct" if p2 < 0.05 else "borderline" if p2 < 0.15 else "merged" if nmin >= min_merge else "insufficient"
         out = rec(name, "contrast", s2, "z", [na, nb], sets=[s.a, s.b], source=s.source, p=round(p2, 3), chance=round(chance, 2), verdict=verdict2, verdict_position=verdict2, cues=cues,
@@ -141,7 +141,7 @@ class Contrast:
             insufficient_by_count = p2 >= 0.15 and nmin < min_merge
             # ...and only when the length cue points the way the contrast is known to work: THOUGHT, FLEECE and GOOSE are
             # the long members of their pairs. A reversed cue (LOT longer than THOUGHT) is the passage's coda voicing, not
-            # phonology (log 2026-10-03; one speaker's cot-caught 2026-11-01), and must not make a verdict.
+            # phonology, and must not make a verdict.
             expected_long_b = {("LOT", "THOUGHT"), ("KIT", "FLEECE"), ("FOOT", "GOOSE")}
             dur_ok = (s.a, s.b) not in expected_long_b or (cues.get("duration") or 0) >= 0.55
             # ...and the third cue may only strengthen a verdict (merged/insufficient -> borderline -> distinct), never weaken
@@ -192,7 +192,7 @@ class Movement:
 
 class F3Drop:
     """Rhoticity: median F3 of r-coloured sets minus median F3 of plain front vowels, Hz. Rhotic speakers drop F3 by
-    500-1100 Hz in NURSE; non-rhotic by 0-250 (log 2026-09-18). Gated tokens are kept for the r-coloured sets."""
+    500-1100 Hz in NURSE; non-rhotic speakers by 0-250. Gated tokens are kept for the r-coloured sets."""
     def __init__(s, rsets, baseline, source="passage"): s.rsets, s.baseline, s.source = rsets, baseline, source
     def compute(s, name, sp, data):
         rows = data.get(s.source + "_all") or data.get(s.source) or []

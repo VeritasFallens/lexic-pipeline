@@ -9,11 +9,11 @@ Writes passage/v3run/speakers/<tag>/corpus/<tag>/  with one utterance per file:
   passage_p1.wav + .lab ... p5     (if they read it in parts; text from passage3.parts.json)
 and stages the monologue under passage/v3run/speakers/<tag>/mono/<tag>_mono/ for transcribe.py.
 
-Then:
+Then (process_speaker.py runs these steps):
   mfa align .../corpus DICT english_mfa .../aligned --clean --beam 1000 --retry_beam 4000 -t .../tmp
   python g1/framecheck.py --corpus .../corpus --aligned .../aligned --out .../gate.tsv
   for each utterance: python passage/score_passage3.py --wav ... --grid ... --gate .../gate.tsv --out .../tokens_<utt>.tsv
-  python passage/merge_tokens.py .../tokens_*.tsv > .../tokens.tsv
+  python passage/merge_tokens.py .../tokens.tsv .../tokens_p*.tsv
 """
 import argparse, json, re, shutil, wave
 from pathlib import Path

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-Speech-inspector bundles (TASKS 23, phase 1): one JSON per recorded story part, built only from outputs the pipeline
+Speech-inspector bundles: one JSON per recorded story part, built only from outputs the pipeline
 already wrote, so the inspector page depends on this schema and never on the pipeline's tables.
 
-    python3 passage/inspect_bundle.py <tag> [--out DIR]       # default DIR: a scratch folder (not wired in yet)
+    python3 passage/inspect_bundle.py <tag> [--out DIR]       # process_speaker.py passes the speaker's report folder
 
 Runs with plain `python3`: without parselmouth it re-executes itself in the aligner env, like process_speaker.py.
 Inputs: the staged part WAV and its MFA TextGrid, the gate table (g1/framecheck.py), the merged token table
 (score_passage3.py + merge_tokens.py, the table of record), transcript_check.json, data/collect/manifest.csv,
-and the speaker's report.json (set centroids and ellipses). Legacy single-file reads (es01, es02, id01) are one part,
+and the speaker's report.json (set centroids and ellipses). Legacy single-file reads (the earliest speakers) are one part,
 utt "full".
 
 Schema accent-coach-inspect/0.1, file inspect_<utt>.json (named so that no pipeline glob takes it for an upload):
@@ -43,7 +43,7 @@ Schema accent-coach-inspect/0.1, file inspect_<utt>.json (named so that no pipel
                 cov, outliers}} (centroid and 1-SD covariance ellipse in z), pool {SET: [z_F1, z_F2]} (native pool
                 centroids, place_sets.native_pool, as the report draws them), frame (report's fixed chart frame),
                 report_schema, consistent (token z here == report's token z, norm equal), note when not.
-  error_margin : one dot is good to ~20 Hz F1 / ~40 Hz F2 (x1.5 for a voice above ~200 Hz); log §Error budget.
+  error_margin : one dot is good to ~20 Hz F1 / ~40 Hz F2 (x1.5 for a voice above ~200 Hz), from the project's measured error budget.
   checks     : n_vowel_slots (non-schwa vowel phones inside a word in the TextGrid), n_tokens, unmatched_tokens,
                 unmatched_slots; a non-zero unmatched count means the table and the alignment are out of step.
 """

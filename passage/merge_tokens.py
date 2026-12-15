@@ -5,9 +5,9 @@
 
 Speaker-relative lost-F2 floor, applied here because only the merged table sees the whole speaker: a FLEECE or KIT
 token whose F2 is below 0.58 x the speaker's median FLEECE F2 is marked tracker_unstable. The fixed 1200 Hz floor in
-the scorer misses lost F2 in high-F2 voices (one speaker *jean* 1223 against a FLEECE median of ~2400). 0.58 sits below
-every real FLEECE/KIT token in the pool (2026-11-09: the lowest kept were 0.58-0.6); TRAP and DRESS are left alone
-because they really do reach ~0.5 (back, bag, men).
+the scorer misses lost F2 in high-F2 voices (one speaker *jean* 1223 against a FLEECE median of ~2400). 0.58 sits at or
+below every real FLEECE/KIT token measured so far (the lowest were 0.58-0.6); TRAP and DRESS are left alone because
+they really do reach ~0.5 (back, bag, men).
 """
 import csv, statistics, sys
 

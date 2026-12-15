@@ -21,7 +21,7 @@ flowchart LR
   C -.->|push report + heartbeat| U
 ```
 
-- **Polling, not webhooks.** The site is on shared hosting and can't call out to the server, so the server polls. The timer fires every minute, but the cheap check (`ops/bootstrap.sh`, `run.sh`) only fingerprints the site's file list. A full pass runs when the list has changed and the newest upload is at least 3 minutes old, so a speaker who is still recording isn't processed halfway. Two fallbacks: a pass runs anyway if uploads have kept arriving for 15 minutes, and every 4 hours regardless.
+- **Polling, not webhooks.** The site is on shared hosting and can't call out to the server, so the server polls. The timer fires every minute, but the cheap check (`run.sh`, which `ops/bootstrap.sh` installs on the host) only fingerprints the site's file list. A full pass runs when the list has changed and the newest upload is at least 3 minutes old, so a speaker who is still recording isn't processed halfway. Two fallbacks: a pass runs anyway if uploads have kept arriving for 15 minutes, and every 4 hours regardless.
 - **Rootless and unprivileged.** Passes run as a dedicated `accent` user with lingering enabled, inside rootless podman, with `flock` so passes never overlap. Logs go to the journal (`journalctl -t accent-pass`), because SELinux on Fedora refuses log files under `/opt`.
 - **State outside the image.** Recordings, per-speaker tables and reports live in bind-mounted volumes. Rebuilding or replacing the image loses nothing.
 - **GPU optional.** The image ships the CUDA 12.6 build of PyTorch, the last one that supports the server's Pascal-generation GTX 1060. It also runs on CPU. The GPU is passed in through CDI (`--device nvidia.com/gpu=all`).
@@ -35,10 +35,11 @@ flowchart LR
 |---|---|---|
 | Stage | `build_part_corpus.py` | Pick the take of each recording to use, and lay out a corpus per story part |
 | Transcript check | `check_transcript.py` | Transcribe each part with Whisper (large-v3-turbo) and compare it with the story text; parts read off-script are left out of scoring |
+| Transcribe | `transcribe.py` | Whisper transcribes the free-talk recordings, which have no script, so they can be aligned like the story |
 | Align | MFA 3.4.2 | Montreal Forced Aligner places every word and phone in time |
-| Gate | `g1/framecheck.py` | A wav2vec2 frame classifier (charsiu) checks that each aligned vowel really is a vowel, to catch alignment errors |
-| Score | `score_passage3.py` | Praat (through parselmouth) measures F1–F3 at 20, 50 and 80 % of each vowel, plus duration and pitch |
-| Merge | `merge_tokens.py` | One table per speaker; catches formant-tracker jumps |
+| Gate | `g1/framecheck.py` | A wav2vec2 frame classifier (charsiu) segments the audio a second time; vowels whose boundaries disagree with MFA's are dropped, and vowels MFA collapsed to 20 ms are re-cut from its spans |
+| Score | `score_passage3.py` | Praat (through parselmouth) measures F1–F3 over the middle of each vowel and F1/F2 at 20 and 80 %, plus duration and pitch; tokens whose formant tracks are unstable or implausible are flagged |
+| Merge | `merge_tokens.py` | One table per speaker; flags FLEECE and KIT tokens whose F2 is too low for this speaker's voice (a lost formant) |
 | Features | `features.py`, `place_sets.py`, `separations.py` | Normalise for vocal tract size (Lobanov), group vowels by lexical set (KIT, FOOT, GOAT…), measure how far apart contrasting sets are |
 | Report | `report.py`, `inspect_bundle.py` | Build the speaker's report against reference groups, and the data for the per-token inspector |
 | Push | `collect/push_report.py` | Upload the report to the site |
@@ -67,6 +68,10 @@ podman run --rm -v $PWD/data:/app/data -v $PWD/passage/v3run:/app/passage/v3run 
 ```
 
 The build downloads its own models (the MFA acoustic model and dictionary, charsiu, Whisper), so it needs nothing from a workstation. Setting up a processing host from scratch: `ops/bootstrap.sh`.
+
+## History
+
+Published in December 2026 from a private research project. The processing server has run this pipeline for lexic.live since 2026-10-04; this copy leaves out the participant data and research notes.
 
 ## Credits
 
