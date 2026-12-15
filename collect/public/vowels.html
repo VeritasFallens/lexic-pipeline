@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play with vowels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<!--
+  Vowel-chart synthesiser (demo mode, waiting page). Press or drag on the chart to hear a vowel made at that spot;
+  the lips slider rounds it; the voice buttons scale the vocal tract. Synthesis: collect/public/vowel-synth.js (a cascade
+  formant synthesiser in an AudioWorklet; positions -> formants from textbook averages). It is a toy for intuition, not
+  a reference: nothing here is measured from anyone. EN/ES (?lang=es).
+-->
+<style>
+  main { max-width: 1060px; margin: 0 auto; padding: 14px 16px 40px; }
+  .card { padding: 12px 14px; }
+  .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; margin-top: 14px; align-items: start; }
+  @media (max-width: 820px) { .wrap { grid-template-columns: 1fr; } }
+  svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+  .ctl { margin: 0 0 14px; } .ctl > .lab { display: block; font-size: .82rem; color: var(--sub); margin-bottom: 4px; }
+  input[type=range] { width: 100%; accent-color: var(--round); }
+  .ends { display: flex; justify-content: space-between; font-size: .78rem; color: var(--sub); }
+  .glides { display: flex; flex-wrap: wrap; gap: 6px; } .glides button { font-style: italic; }
+  #readout { font-variant-numeric: tabular-nums; font-size: .9rem; }
+  #readout b { font-size: 1.6rem; font-weight: 600; display: inline-block; min-width: 1.4em; }
+  details { margin-top: 16px; } summary { cursor: pointer; font-weight: 600; }
+  details p { margin: 8px 0; color: var(--ink); font-size: .92rem; max-width: 70ch; }
+  #warn { color: #a3261b; }
+  .hidden { display: none; }
+  /* guided tour (TASKS 31b): a card in the side column (below the chart on a phone); body.touring hides the intro */
+  .touring #intro, .touring #tourGo, .touring .more { display: none; }   /* during the tour: the chart and the lips only */
+  #tourGo { margin-top: 10px; }
+  .tpaths .wrap > .card:first-child { position: sticky; top: 0; z-index: 1; }   /* stops 3-4: the chart stays in view while path buttons scroll */
+  #tour h2 { font-size: 1.12rem; margin: 0 0 6px; } #tour p { margin: 6px 0; font-size: .92rem; }
+  #tour .tbtns { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; } #tour .tbtns button { font-style: italic; }
+  #tour .paths button { display: block; width: 100%; text-align: left; margin-top: 8px; }
+  #tour .sw { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 7px; }
+  #tour .set { font-variant: small-caps; font-weight: 600; margin: 10px 0 0; } #tour .mine { font-size: .78rem; color: var(--good); }
+  #tour .src { font-size: .76rem; color: var(--sub); margin: 2px 0 0; line-height: 1.35; }
+  #tour .tnav { display: flex; gap: 6px; margin-top: 12px; align-items: center; } #tour .tnav .n { margin-left: auto; font-size: .8rem; color: var(--sub); white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <h1 data-t="title">Play with vowels</h1>
+  <div class="sub" id="intro" data-t="intro">Press and drag anywhere on the chart to hear the vowel made there. The slider rounds the lips. The symbols and words are places to start; you can go anywhere in between.</div>
+  <button id="tourGo" class="hidden" data-t="tour">Take the tour</button>
+  <div id="warn" class="hidden"></div>
+
+  <div class="wrap">
+    <div class="card"><svg id="chart" viewBox="0 0 640 470" role="img" aria-labelledby="chart_t"><title id="chart_t" data-t="chart_t">Vowel chart: press to play a vowel</title></svg></div>
+    <div>
+      <div class="card ctl" id="readout" aria-live="polite"><span data-t="ro_idle">Press the chart to start.</span></div>
+      <div class="card ctl" id="tour" hidden><div id="tourBody"></div>
+        <div class="tnav"><button id="tBack" data-t="t_back">Back</button><button id="tNext" class="primary" data-t="t_next">Next</button><span class="n" id="tN"></span><button id="tSkip" data-t="t_skip">Skip tour</button></div></div>
+      <div class="ctl"><span class="lab" data-t="lips">Lips</span>
+        <input type="range" id="lips" min="0" max="100" value="0" aria-label="lip rounding">
+        <div class="ends"><span data-t="spread">spread</span><span data-t="rounded">rounded</span></div></div>
+      <div class="ctl more"><span class="lab" data-t="voice">Voice</span>
+        <div class="seg" id="voices"><button data-v="low" class="on" data-t="v_low">Lower</button><button data-v="high" data-t="v_high">Higher</button><button data-v="child" data-t="v_child">Child</button></div></div>
+      <div class="ctl more"><span class="lab" data-t="labels">Labels</span>
+        <div class="seg" id="labels"><button data-l="words" class="on" data-t="l_words">English words</button><button data-l="ipa" data-t="l_ipa">IPA symbols</button></div></div>
+      <div class="ctl more"><label><input type="checkbox" id="rhotic"> <span data-th="rhotic">r-colouring (as in <i>nurse</i>, <i>car</i>)</span></label></div>
+      <div class="ctl more"><span class="lab" data-t="glides">Glides: one vowel moving into another</span><div class="glides" id="glides"></div></div>
+    </div>
+  </div>
+
+  <details>
+    <summary data-t="what_h">What am I hearing?</summary>
+    <p data-t="what_1">Every vowel is the same buzz from the voice box, shaped by the mouth. The mouth's shape makes some pitches ring louder than others; these resonances are called formants, and two of them mostly decide which vowel you hear.</p>
+    <p data-th="what_2">Up and down on the chart is the first formant (F1): a high tongue and a nearly closed mouth give a low F1; an open mouth gives a high F1. Left to right is the second formant (F2): the tongue pushed forward gives a high F2, pulled back a low one. Rounding the lips lengthens the tube and lowers F2 and F3, which is why <i>u</i> sounds dark.</p>
+    <p data-t="what_3">A child and an adult say the same vowel at very different formant values, because a smaller vocal tract rings higher. Try the same spot with each voice. This is why the analysis of your reading compares your vowels with each other, not with fixed numbers.</p>
+    <p data-t="what_4">The sound is synthesised from a handful of numbers, so it is robotic; the corner vowels are the clearest. The positions are textbook averages for illustration, not measurements of anyone, and real accents spread vowels around these places.</p>
+  </details>
+</main>
+
+<script src="session.js"></script>
+<script src="site.js"></script>
+<script src="vowel-synth.js"></script>
+<script>
+"use strict";
+const ES = {
+  title: "Juega con las vocales", intro: "Pulsa y arrastra en cualquier punto del gráfico para oír la vocal que se forma ahí. El control deslizante redondea los labios. Los símbolos y las palabras son puntos de partida; puedes ir a cualquier sitio entre ellos.",
+  chart_t: "Gráfico vocálico: pulsa para oír una vocal", ro_idle: "Pulsa el gráfico para empezar.", lips: "Labios", spread: "estirados", rounded: "redondeados",
+  voice: "Voz", v_low: "Grave", v_high: "Aguda", v_child: "Infantil", labels: "Etiquetas", l_ipa: "Símbolos AFI", l_words: "Palabras inglesas",
+  rhotic: "Coloración de r (como en <i>nurse</i>, <i>car</i>)", glides: "Diptongos: una vocal que se desliza hacia otra",
+  what_h: "¿Qué estoy oyendo?",
+  what_1: "Todas las vocales son el mismo zumbido de la laringe, moldeado por la boca. La forma de la boca hace que unas frecuencias resuenen más que otras; esas resonancias se llaman formantes, y dos de ellas deciden casi siempre qué vocal oyes.",
+  what_2: "Arriba y abajo en el gráfico es el primer formante (F1): la lengua alta y la boca casi cerrada dan un F1 bajo; la boca abierta, un F1 alto. De izquierda a derecha es el segundo formante (F2): la lengua adelantada da un F2 alto, retraída uno bajo. Redondear los labios alarga el tubo y baja F2 y F3; por eso la <i>u</i> suena oscura.",
+  what_3: "Un niño y un adulto dicen la misma vocal con formantes muy distintos, porque un tracto vocal más pequeño resuena más agudo. Prueba el mismo punto con cada voz. Por eso el análisis de tu lectura compara tus vocales entre sí, no con números fijos.",
+  what_4: "El sonido se sintetiza a partir de unos pocos números, así que suena robótico; las vocales de las esquinas son las más claras. Las posiciones son promedios de manual para ilustrar, no medidas de nadie, y los acentos reales reparten las vocales alrededor de estos puntos.",
+  front: "Anterior", central: "Central", back: "Posterior", close: "Cerrada", closemid: "Semicerrada", openmid: "Semiabierta", open: "Abierta",
+  near: "cerca de", noaudio: "Este navegador no puede generar el sonido (le falta AudioWorklet). Prueba con un Chrome, Edge, Firefox o Safari actual.",
+  tour: "Hacer el recorrido", t_back: "Atrás", t_next: "Siguiente", t_skip: "Saltar", t_finish: "Terminar",
+  t0_h: "Un recorrido por el gráfico vocálico", t0_p: "Unos pasos cortos, con sonido. Mejor con auriculares: los altavoces pequeños pierden los graves que distinguen unas vocales de otras.", t0_go: "Empezar (activa el sonido)",
+  t1_h: "El gráfico es tu boca", t1_p: "El gráfico es la lengua vista de lado: a la izquierda, la parte delantera de la boca; a la derecha, la de atrás. Arriba, la lengua alta y la boca casi cerrada; abajo, la mandíbula abierta. <b>Pruébalo: pulsa cualquier punto del gráfico y arrastra.</b> Los anillos marcan las esquinas, los extremos.", t1_q: "O toca una esquina directamente:",
+  t2_h: "Los labios son un control aparte", t2_p: "Deja la lengua quieta y redondea los labios: la vocal se oscurece. El inglés y el español solo redondean las vocales posteriores; el francés y el alemán redondean también las anteriores. Cada botón toca la misma posición de la lengua con los labios estirados y luego redondeados.", t2_q: "Prueba tú con el control de los labios.",
+  t2_b: ["i → tu", "e → peu", "e abierta → peur"],
+  t3_h: "Una palabra, vocales distintas", t3_p: "La vocal de <i>goat</i>, sostenida, en distintos acentos. Pulsa uno para oírlo; se queda marcado en el gráfico.",
+  t4_h: "Vocales que se mueven", t4_p: "En muchos acentos, <i>goat</i> y <i>face</i> se deslizan: la lengua se mueve durante la vocal. Pulsa uno: el punto sigue al sonido y el redondeo cambia por el camino.",
+  t5_h: "Ahora tú", t5_p: "Tu análisis pondrá tus propias vocales en un gráfico como este.", t5_open: "Abrir tu análisis", t5_proc: "Estamos procesando tu grabación; normalmente tarda unos 10–15 minutos. El enlace aparecerá aquí cuando esté listo.", t5_wait: "Aparecerá en la página de inicio cuando esté listo.", t5_home: "Inicio",
+  t_mine: "tu grupo de acento",
+  t_pool: n => `Medido en ${n} hablantes grabados para este proyecto, de un quinto a cuatro quintos de la vocal.`,
+};
+const EN = { front: "Front", central: "Central", back: "Back", close: "Close", closemid: "Close-mid", openmid: "Open-mid", open: "Open", near: "near", noaudio: "This browser cannot make the sound (no AudioWorklet). Try a current Chrome, Edge, Firefox or Safari.",
+  t_next: "Next", t_finish: "Finish",
+  t0_h: "A tour of the vowel chart", t0_p: "A few short steps, with sound. Headphones help: small speakers lose the low notes that tell vowels apart.", t0_go: "Start (turn your sound on)",
+  t1_h: "The chart is your mouth", t1_p: "The chart is the tongue seen from the side: left is the front of the mouth, right the back; at the top the tongue is high and the mouth nearly closed, at the bottom the jaw is open. <b>Try it: press anywhere on the chart, and drag.</b> The rings mark the corners, the extremes.", t1_q: "Or play a corner directly:",
+  t2_h: "Lips are a separate control", t2_p: "Keep the tongue still and round the lips: the vowel darkens. English rounds only back vowels; French and German round front ones too. Each button plays one tongue position with the lips spread, then rounded.", t2_q: "Try the lips slider yourself.",
+  t2_b: ["ee → tu", "ay → peu", "eh → peur"],
+  t3_h: "One word, different vowels", t3_p: "The vowel in <i>goat</i>, held still, in different accents. Press one to hear it; it stays marked on the chart.",
+  t4_h: "Vowels that move", t4_p: "In many accents <i>goat</i> and <i>face</i> glide: the tongue moves during the vowel. Press one: the dot follows the sound, and the rounding changes along the way.",
+  t5_h: "Now you", t5_p: "Your analysis will put your own vowels on a chart like this.", t5_open: "Open your analysis", t5_proc: "Your recording is being processed, usually 10–15 minutes. The link will appear here when it's ready.", t5_wait: "It will appear on the home page when it's ready.", t5_home: "Home",
+  t_mine: "your accent group",
+  t_pool: n => `Measured in ${n} speakers recorded for this project, from a fifth to four-fifths of the vowel.`,
+};
+const T = Site.i18n({ en: EN, es: ES });
+Site.header({ page: "vowels" }); T.apply(); if (Site.lang === "es") document.title = ES.title;
+
+const $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.append(e); return e; };
+
+// ---------------------------------------------------------------- chart geometry (IPA trapezoid: bottom edge half as wide, back edge vertical)
+const PX = 92, PY = 46, W = 512, H = 380;
+const toScreen = (x, y) => [PX + W * (0.5 * y + x * (1 - 0.5 * y)), PY + H * y];
+const fromScreen = (sx, sy) => { const y = Math.min(1, Math.max(0, (sy - PY) / H)); const x = Math.min(1, Math.max(0, ((sx - PX) / W - 0.5 * y) / (1 - 0.5 * y))); return [x, y]; };
+
+const svg = $("chart"), gGrid = el("g", {}, svg), gLab = el("g", {}, svg), gTour = el("g", { style: "pointer-events:none" }, svg), gTrail = el("g", {}, svg), gPts = el("g", {}, svg);
+function drawGrid() {
+  gGrid.textContent = "";
+  const P = (x, y) => toScreen(x, y).join(",");
+  el("polygon", { points: [P(0, 0), P(1, 0), P(1, 1), P(0, 1)].join(" "), fill: "#fafbfc", stroke: "#8b93a1", "stroke-width": 1.5 }, gGrid);
+  for (const y of [1 / 3, 2 / 3]) el("line", { x1: toScreen(0, y)[0], y1: toScreen(0, y)[1], x2: toScreen(1, y)[0], y2: toScreen(1, y)[1], stroke: "#c3c8d1", "stroke-dasharray": "4 4" }, gGrid);
+  el("line", { x1: toScreen(0.5, 0)[0], y1: toScreen(0.5, 0)[1], x2: toScreen(0.5, 1)[0], y2: toScreen(0.5, 1)[1], stroke: "#c3c8d1", "stroke-dasharray": "4 4" }, gGrid);
+  const lab = { fill: "#5b6474", "font-size": 13 };
+  [[0, T("front")], [0.5, T("central")], [1, T("back")]].forEach(([x, t]) => el("text", { ...lab, x: toScreen(x, 0)[0], y: PY - 22, "text-anchor": "middle" }, gGrid, t));
+  [[0, T("close")], [1 / 3, T("closemid")], [2 / 3, T("openmid")], [1, T("open")]].forEach(([y, t]) => el("text", { ...lab, x: toScreen(0, y)[0] - 34, y: toScreen(0, y)[1] + 5, "text-anchor": "end" }, gGrid, t));
+}
+
+// ---------------------------------------------------------------- labels: IPA symbols or English keywords
+let LABELS = "words";
+function drawLabels() {
+  gLab.textContent = "";
+  if (LABELS === "ipa") for (const [x, y, u, r] of IPA) [[u, 0, -13], [r, 1, 13]].forEach(([sym, rr, dx]) => {
+    if (!sym) return; const [sx, sy] = toScreen(x, y), g = el("g", { class: "pt", "data-x": x, "data-y": y, "data-r": rr, style: "cursor:pointer" }, gLab);
+    el("circle", { cx: sx + dx, cy: sy, r: 15, fill: "transparent" }, g);
+    el("text", { x: sx + dx, y: sy + 7, "text-anchor": "middle", "font-size": 21, fill: rr ? "#b14a00" : "#1d2330", "font-family": "'Charis SIL','Doulos SIL','Noto Serif','Times New Roman',serif" }, g, sym);
+    if (dx < 0 && r || dx > 0 && u) el("circle", { cx: sx, cy: sy, r: 2.5, fill: "#8b93a1" }, gLab);
+  });
+  else for (const [w, x, y, r] of WORDS) {
+    const [sx, sy] = toScreen(x, y), g = el("g", { class: "pt", "data-x": x, "data-y": y, "data-r": r, style: "cursor:pointer" }, gLab);
+    el("circle", { cx: sx, cy: sy, r: 4, fill: r > 0.3 ? "#b14a00" : "#1d2330" }, g);
+    el("rect", { x: sx - 34, y: sy - 24, width: 68, height: 34, fill: "transparent" }, g);
+    el("text", { x: sx, y: sy - 9, "text-anchor": "middle", "font-size": 15, "font-style": "italic", fill: r > 0.3 ? "#b14a00" : "#1d2330" }, g, w);
+  }
+}
+
+// ---------------------------------------------------------------- audio
+let ctx = null, node = null, starting = null, sounding = false, offTimer = null;
+async function audio() {
+  if (node) { if (ctx.state !== "running") await ctx.resume(); return true; }
+  if (starting) return starting;
+  starting = (async () => {
+    try {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!ctx.audioWorklet) throw new Error("no AudioWorklet");
+      await ctx.audioWorklet.addModule("vowel-synth.js");
+      node = new AudioWorkletNode(ctx, "vowel-synth", { outputChannelCount: [1] }); node.connect(ctx.destination);
+      if (ctx.state !== "running") await ctx.resume();
+      return true;
+    } catch (e) { $("warn").textContent = T("noaudio"); $("warn").classList.remove("hidden"); return false; }
+  })();
+  return starting;
+}
+const state = { x: 0.5, y: 0.5, voice: "low", rhotic: false };
+const lipsVal = () => +$("lips").value / 100;
+function formants() { return vowelFormants(state.x, state.y, lipsVal(), state.voice, state.rhotic); }
+function send(extra) { const f = formants(); if (node) node.port.postMessage({ ...f, ...extra }); readout(f); }
+async function noteOn(snap) { if (!(await audio())) return; clearTimeout(offTimer); send({ gate: 1, snap: snap || !sounding, tau: 0.03 }); sounding = true; }
+function noteOff(after) { clearTimeout(offTimer); offTimer = setTimeout(() => { if (node) node.port.postMessage({ gate: 0 }); sounding = false; }, after || 0); }
+async function blip(ms) { await noteOn(); noteOff(ms || 650); }
+
+// ---------------------------------------------------------------- readout, dot, trail
+function nearest() {
+  const rr = lipsVal() >= 0.5 ? 1 : 0, [sx, sy] = toScreen(state.x, state.y); let best = null, bd = 1e9;
+  for (const [x, y, u, r] of IPA) { const sym = rr ? r : u; if (!sym) continue; const [px, py] = toScreen(x, y), d = Math.hypot(px - sx, py - sy); if (d < bd) { bd = d; best = sym; } }
+  return bd < 60 ? best : null;
+}
+function readout(f) {
+  const n = nearest();
+  $("readout").innerHTML = (n ? `<span class="sub">${T("near")}</span> <b>[${n}]</b><br>` : `<b>&nbsp;</b><br>`) +
+    `F1 ${Math.round(f.f1)} Hz · F2 ${Math.round(f.f2)} Hz · F3 ${Math.round(f.f3)} Hz`;
+}
+const dot = el("circle", { r: 9, fill: "rgba(42,111,219,.85)", stroke: "#fff", "stroke-width": 2, style: "display:none;pointer-events:none" }, svg);
+let trail = [];
+function place(addTrail) {
+  const [sx, sy] = toScreen(state.x, state.y); dot.setAttribute("cx", sx); dot.setAttribute("cy", sy); dot.style.display = "";
+  dot.setAttribute("fill", lipsVal() >= 0.5 ? "rgba(177,74,0,.85)" : "rgba(42,111,219,.85)");
+  if (addTrail) { trail.push([sx, sy]); if (trail.length > 60) trail.shift(); } else trail = [[sx, sy]];
+  gTrail.textContent = ""; if (trail.length > 1) el("polyline", { points: trail.map(p => p.join(",")).join(" "), fill: "none", stroke: "rgba(42,111,219,.35)", "stroke-width": 4, "stroke-linecap": "round", "stroke-linejoin": "round" }, gTrail);
+}
+
+// ---------------------------------------------------------------- interaction
+function svgPoint(e) { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) * 640 / r.width, (e.clientY - r.top) * 470 / r.height]; }
+let dragging = false;
+let reveal1 = null;   // the tour's stop 1 shows its corner buttons after the first press of the chart
+svg.addEventListener("pointerdown", e => {
+  e.preventDefault(); stopGlide(); if (reveal1 && tourAt === 1) reveal1();
+  const pt = e.target.closest && e.target.closest(".pt");
+  if (pt) { state.x = +pt.dataset.x; state.y = +pt.dataset.y; $("lips").value = Math.round(+pt.dataset.r * 100); place(false); blip(700); return; }
+  svg.setPointerCapture(e.pointerId); dragging = true;
+  [state.x, state.y] = fromScreen(...svgPoint(e)); place(false); noteOn(true);
+});
+svg.addEventListener("pointermove", e => { if (!dragging) return; [state.x, state.y] = fromScreen(...svgPoint(e)); place(true); send({ tau: 0.03 }); });
+const up = () => { if (!dragging) return; dragging = false; noteOff(0); };
+svg.addEventListener("pointerup", up); svg.addEventListener("pointercancel", up); svg.addEventListener("lostpointercapture", up);
+
+$("lips").addEventListener("input", () => { place(false); if (sounding || dragging) send({ tau: 0.03 }); else blip(500); if (!dragging) noteOff(500); });
+$("rhotic").addEventListener("change", () => { state.rhotic = $("rhotic").checked; blip(650); });
+document.querySelectorAll("#voices button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#voices button").forEach(x => x.classList.toggle("on", x === b)); state.voice = b.dataset.v; place(false); blip(650); });
+document.querySelectorAll("#labels button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#labels button").forEach(x => x.classList.toggle("on", x === b)); LABELS = b.dataset.l; drawLabels(); });
+
+// glides: hold the start, slide to the end (same exponential the synthesiser uses, so the dot follows the sound)
+let glideRaf = null, glideTimers = [];
+function stopGlide() { cancelAnimationFrame(glideRaf); glideTimers.forEach(clearTimeout); glideTimers = []; }
+// pts: [[x,y,r], ...]; one point is a held vowel. Each later point is sent in turn, spread over the 520 ms.
+async function glide(pts) {
+  stopGlide(); if (!(await audio())) return;
+  let cur = pts[0].slice(); [state.x, state.y] = cur; $("lips").value = Math.round(cur[2] * 100); place(false); await noteOn(true);
+  pts.slice(1).forEach((b, i) => glideTimers.push(setTimeout(() => {
+    cancelAnimationFrame(glideRaf);
+    const tau = 0.09, t0 = performance.now(), from = cur.slice();
+    [state.x, state.y] = b; $("lips").value = Math.round(b[2] * 100); send({ tau });
+    const step = () => { const k = Math.exp(-(performance.now() - t0) / 1000 / tau);
+      cur = b.map((v, j) => v + (from[j] - v) * k); $("lips").value = Math.round(cur[2] * 100);
+      const [sx, sy] = toScreen(cur[0], cur[1]);
+      dot.setAttribute("cx", sx); dot.setAttribute("cy", sy); dot.setAttribute("fill", cur[2] >= 0.5 ? "rgba(177,74,0,.85)" : "rgba(42,111,219,.85)"); trail.push([sx, sy]);
+      gTrail.textContent = ""; el("polyline", { points: trail.map(p => p.join(",")).join(" "), fill: "none", stroke: "rgba(42,111,219,.35)", "stroke-width": 4, "stroke-linecap": "round" }, gTrail);
+      if (k > 0.02) glideRaf = requestAnimationFrame(step); };
+    glideRaf = requestAnimationFrame(step);
+  }, 160 + i * 520 / (pts.length - 1))));
+  noteOff(680);
+}
+for (const [name, a, b] of GLIDES) {
+  const btn = document.createElement("button"); btn.textContent = name; $("glides").append(btn); btn.onclick = () => glide([a, b]);
+}
+
+// ---------------------------------------------------------------- guided tour (TASKS 31b). Stops 0-5; on until skipped or finished
+// (localStorage vowel_tour = "done"); ?tour=1 restarts it. Stops 3-4 read tour-paths.json (chart coords for the low
+// voice; vowelFormants scales them like any point) and are skipped if it is missing. Schema: passage/tour_paths.py.
+const store = v => { try { if (v) localStorage.setItem("vowel_tour", v); return localStorage.getItem("vowel_tour"); } catch (e) { return ""; } };
+const COLS = ["#2557a7", "#b14a00", "#1d7a3e", "#8e3ba8", "#a3261b", "#00838f", "#7a5c00", "#5b6474"];
+const meP = Session.token ? Session.whoami() : Promise.resolve(null);
+let PATHS = [], tourAt = -1;
+fetch("tour-paths.json", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(async j => {
+  const me = await meP, g = me && me.ok && me.group, setRank = s => s === "GOAT" ? 0 : s === "FACE" ? 1 : 2;
+  PATHS = ((j && j.paths) || []).filter(p => p.points && p.points.length).map((p, i) => ({ ...p, col: COLS[i % COLS.length], mine: !!g && (p.groups || []).includes(g) }));
+  PATHS.sort((a, b) => setRank(a.set) - setRank(b.set) || b.mine - a.mine);
+}).catch(() => {});
+const stopPaths = i => PATHS.filter(p => (p.kind === "steady" && p.set !== "FACE") === (i === 3));   // 3: held vowels; 4: glides, and all of FACE (GA glide vs Ulster flat)
+const lab = p => (p.label && (p.label[Site.lang] || p.label.en)) || p.id;
+const usable = i => i < 3 || i > 4 || stopPaths(i).length > 0;
+const h = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; parent.append(e); return e; };
+function ring(x, y) { const [sx, sy] = toScreen(x, y); el("circle", { cx: sx, cy: sy, r: 17, fill: "none", stroke: "#2557a7", "stroke-width": 2, "stroke-dasharray": "5 3" }, gTour); }
+// one set on the chart at a time: a path from another set clears the drawn ones
+function drawPath(p) {
+  if (PATHS.some(q => q.drawn && q.set !== p.set)) { gTour.textContent = ""; PATHS.forEach(q => q.drawn = false); }
+  if (p.drawn) return; p.drawn = true;
+  const g = el("g", { stroke: p.col, fill: p.col }, gTour), S = p.points.map(q => toScreen(q[0], q[1])); let end = S[S.length - 1];
+  if (p.kind !== "glide" || S.length < 2) { end = [0, 1].map(j => S.reduce((a, q) => a + q[j], 0) / S.length); el("circle", { cx: end[0], cy: end[1], r: 7, "fill-opacity": 0.3, "stroke-width": 2 }, g); }
+  else {
+    el("polyline", { points: S.map(q => q.join(",")).join(" "), fill: "none", "stroke-width": 3, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+    el("circle", { cx: S[0][0], cy: S[0][1], r: 3.5, stroke: "none" }, g);
+    const [a, b] = S.slice(-2), t = Math.atan2(b[1] - a[1], b[0] - a[0]), P = d => [b[0] - 13 * Math.cos(t + d), b[1] - 13 * Math.sin(t + d)].join(",");
+    el("polygon", { points: [b.join(","), P(0.45), P(-0.45)].join(" "), stroke: "none" }, g);
+  }
+  // label "<region> goat" (set name in small caps), placed at the first spot beside the end mark that is on the chart and
+  // overlaps the fewest other tour labels (heavily) and word labels (lightly); word labels still under one are dimmed
+  const t = el("text", { "font-size": 13, stroke: "#fff", "stroke-width": 3, "paint-order": "stroke", class: "tlab" }, g, lab(p) + " ");
+  el("tspan", { style: "font-variant:small-caps;font-weight:600" }, t, p.set.toLowerCase());
+  const { width: w } = t.getBBox(), box = (x, y) => ({ x, y: y - 11, width: w, height: 14 });
+  const others = [...gTour.querySelectorAll(".tlab")].filter(o => o !== t).map(o => o.getBBox()), words = [...gLab.children].map(wordBox);
+  const [ex, ey] = end, spots = [[ex + 11, ey + 5], [ex - 11 - w, ey + 5], [ex + 4, ey - 12], [ex - w - 4, ey - 12], [ex + 4, ey + 22], [ex - w - 4, ey + 22]];
+  const cost = ([x, y]) => (x < 2 || x + w > 638 ? 1e3 : 0) + others.filter(o => hit(box(x, y), o)).length * 100 + words.filter(o => hit(box(x, y), o)).length;
+  const [x, y] = spots.reduce((a, s) => cost(s) < cost(a) ? s : a);
+  t.setAttribute("x", x); t.setAttribute("y", y); dimWords();
+}
+const hit = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+const wordBox = o => (o.querySelector("text") || o).getBBox();
+function dimWords() {   // chart words under a tour label fade (all undimmed when the tour clears its labels)
+  const labs = [...gTour.querySelectorAll(".tlab")].map(o => o.getBBox());
+  for (const o of gLab.children) { const b = wordBox(o); o.style.opacity = labs.some(a => hit(a, b)) ? 0.3 : ""; }
+}
+function pathButtons(i, box) {
+  let set = null;
+  for (const p of stopPaths(i)) {
+    if (p.set !== set) h("div", "set", box, (set = p.set).toLowerCase());
+    const b = h("button", "", box), src = h("div", "src", box);
+    h("span", "sw", b).style.background = p.col; b.append(lab(p) + (p.ipa ? ` [${p.ipa}]` : ""));
+    if (p.mine) { b.append(" "); h("span", "mine", b, "· " + T("t_mine")); }
+    b.onclick = () => { drawPath(p); glide(p.points); };
+    if (p.source === "pool") src.textContent = T("t_pool", p.n_speakers);
+    else if (p.url) { const a = h("a", "", src, p.cite); a.href = p.url; a.target = "_blank"; a.rel = "noopener"; } else src.textContent = p.cite || "";
+  }
+}
+// stop 2: one tongue position, lips spread then rounded (the slider moves with the sound)
+async function roundDemo(x, y) {
+  stopGlide(); if (!(await audio())) return;
+  [state.x, state.y] = [x, y]; $("lips").value = 0; place(false); await noteOn(true);
+  glideTimers.push(setTimeout(() => { const t0 = performance.now();
+    const step = () => { const k = Math.min(1, (performance.now() - t0) / 350); $("lips").value = Math.round(k * 100); place(false); send({ tau: 0.03 }); if (k < 1) glideRaf = requestAnimationFrame(step); };
+    glideRaf = requestAnimationFrame(step); }, 700));
+  noteOff(1700);
+}
+function showStop(i) {
+  tourAt = i; stopGlide(); gTour.textContent = ""; PATHS.forEach(p => p.drawn = false);
+  $("tour").hidden = false; document.body.classList.add("touring"); document.body.classList.toggle("tpaths", i === 3 || i === 4); dimWords();
+  const box = $("tourBody"); box.textContent = "";
+  h("h2", "", box, T(`t${i}_h`)); h("p", "", box).innerHTML = T(`t${i}_p`);
+  const btns = h("div", "tbtns", box);
+  if (i === 0) { const b = h("button", "primary", btns, T("t0_go")); b.style.fontStyle = "normal"; b.onclick = () => { blip(500); go(1); }; }
+  // stop 1: the chart first; the corner shortcuts appear on the first press of the chart, or after 10 s (keyboard users,
+  // or anyone who doesn't see that the chart is pressable)
+  if (i === 1) { h("span", "sub", btns, T("t1_q")); btns.hidden = true; reveal1 = () => { btns.hidden = false; reveal1 = null; }; setTimeout(() => reveal1 && tourAt === 1 && reveal1(), 10000);
+    for (const [w, x, y, r] of [["fleece [i]", 0, 0, 0], ["goose [u]", 1, 0, 1], ["palm, lot [ɑ]", 1, 1, 0]]) {
+      ring(x, y); h("button", "", btns, w).onclick = () => { stopGlide(); state.x = x; state.y = y; $("lips").value = r * 100; place(false); blip(700); }; } }
+  if (i === 2) [[0, 0, "i→y"], [0, 1 / 3, "e→ø"], [0, 2 / 3, "ɛ→œ"]].forEach(([x, y, ipa], k) => {
+    ring(x, y); h("button", "", btns, `${T("t2_b")[k]}  [${ipa}]`).onclick = () => roundDemo(x, y); });
+  if (i === 3 || i === 4) { btns.className = "paths"; pathButtons(i, btns); }
+  if (i === 2) h("p", "sub", box, T(`t${i}_q`));
+  if (i === 5) meP.then(me => { if (tourAt === 5) stop5(meNow || me); });
+  $("tBack").hidden = $("tNext").hidden = i === 0; $("tBack").disabled = i === 0;
+  $("tNext").textContent = T(i === 5 ? "t_finish" : "t_next"); $("tNext").classList.toggle("primary", i !== 5); $("tN").textContent = i ? `${i} / 5` : "";
+}
+// "now you": the analysis link, or the wait while a new recording is processed (a re-recorder's old report is not offered);
+// the header re-asks whoami while processing and sends each answer as "site:me", so this turns into the link by itself
+function stop5(me) {
+  const p = $("tourBody").querySelector("p.t5") || h("p", "t5", $("tourBody")); p.textContent = "";
+  if (Session.processing(me)) p.append(T("t5_proc"));
+  else if (me && me.ok && me.report) { const a = h("a", "button primary", p, T("t5_open")); a.href = Session.url(Session.API + "?report=1"); }
+  else { p.append(T("t5_wait") + " "); const a = h("a", "", p, T("t5_home")); a.href = Session.token ? Session.url("/") : "/"; }
+}
+let meNow = null; addEventListener("site:me", e => { meNow = e.detail; if (tourAt === 5) stop5(meNow); });
+function go(i) { const d = i < tourAt ? -1 : 1; while (i > 0 && i < 5 && !usable(i)) i += d; showStop(i); }
+function endTour() { store("done"); tourAt = -1; stopGlide(); gTour.textContent = ""; $("tour").hidden = true; document.body.classList.remove("touring", "tpaths"); dimWords(); $("tourGo").classList.remove("hidden"); }
+$("tBack").onclick = () => go(tourAt - 1);
+$("tNext").onclick = () => tourAt === 5 ? endTour() : go(tourAt + 1);
+$("tSkip").onclick = endTour;
+$("tourGo").onclick = () => go(0);
+if (new URLSearchParams(location.search).get("tour") === "1" || store() !== "done") go(0); else $("tourGo").classList.remove("hidden");
+
+drawGrid(); drawLabels();
+</script>
+</body>
+</html>

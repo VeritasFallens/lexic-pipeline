@@ -1,0 +1,939 @@
+{
+ "schema": "accent-coach-wordlist/3",
+ "version": 5,
+ "instructions": {
+  "en": "One word per line. Read down the list at an easy pace, a short pause between words, in your everyday voice. Don't try to say them carefully — plain is right.",
+  "es": "Una palabra por línea. Lee la lista de arriba abajo a un ritmo tranquilo, con una pausa breve entre palabras, con tu voz de siempre. No intentes decirlas con cuidado: lo normal es lo correcto."
+ },
+ "pages": [
+  {
+   "id": "a",
+   "title": {
+    "en": "Page 1",
+    "es": "Página 1"
+   },
+   "rows": [
+    {
+     "contrast": "cot_caught",
+     "words": [
+      {
+       "w": "cot",
+       "set": "LOT"
+      },
+      {
+       "w": "caught",
+       "set": "THOUGHT"
+      }
+     ]
+    },
+    {
+     "contrast": "cot_caught",
+     "words": [
+      {
+       "w": "don",
+       "set": "LOT"
+      },
+      {
+       "w": "dawn",
+       "set": "THOUGHT"
+      }
+     ]
+    },
+    {
+     "contrast": "cot_caught",
+     "words": [
+      {
+       "w": "tot",
+       "set": "LOT"
+      },
+      {
+       "w": "taught",
+       "set": "THOUGHT"
+      }
+     ]
+    },
+    {
+     "contrast": "cot_caught",
+     "words": [
+      {
+       "w": "hock",
+       "set": "LOT"
+      },
+      {
+       "w": "hawk",
+       "set": "THOUGHT"
+      }
+     ]
+    },
+    {
+     "contrast": "cot_caught",
+     "words": [
+      {
+       "w": "pod",
+       "set": "LOT"
+      },
+      {
+       "w": "pawed",
+       "set": "THOUGHT"
+      }
+     ]
+    },
+    {
+     "contrast": "foot_strut",
+     "words": [
+      {
+       "w": "put",
+       "set": "FOOT"
+      },
+      {
+       "w": "putt",
+       "set": "STRUT"
+      }
+     ]
+    },
+    {
+     "contrast": "foot_strut",
+     "words": [
+      {
+       "w": "look",
+       "set": "FOOT"
+      },
+      {
+       "w": "luck",
+       "set": "STRUT"
+      }
+     ]
+    },
+    {
+     "contrast": "foot_strut",
+     "words": [
+      {
+       "w": "book",
+       "set": "FOOT"
+      },
+      {
+       "w": "buck",
+       "set": "STRUT"
+      }
+     ]
+    },
+    {
+     "contrast": "foot_strut",
+     "words": [
+      {
+       "w": "took",
+       "set": "FOOT"
+      },
+      {
+       "w": "tuck",
+       "set": "STRUT"
+      }
+     ]
+    },
+    {
+     "contrast": "foot_strut",
+     "words": [
+      {
+       "w": "could",
+       "set": "FOOT"
+      },
+      {
+       "w": "cud",
+       "set": "STRUT"
+      }
+     ]
+    },
+    {
+     "contrast": "pin_pen",
+     "words": [
+      {
+       "w": "pin",
+       "set": "KIT"
+      },
+      {
+       "w": "pen",
+       "set": "DRESS"
+      }
+     ]
+    },
+    {
+     "contrast": "pin_pen",
+     "words": [
+      {
+       "w": "tin",
+       "set": "KIT"
+      },
+      {
+       "w": "ten",
+       "set": "DRESS"
+      }
+     ]
+    },
+    {
+     "contrast": "pin_pen",
+     "words": [
+      {
+       "w": "kin",
+       "set": "KIT"
+      },
+      {
+       "w": "ken",
+       "set": "DRESS"
+      }
+     ]
+    },
+    {
+     "contrast": "pin_pen",
+     "words": [
+      {
+       "w": "him",
+       "set": "KIT"
+      },
+      {
+       "w": "hem",
+       "set": "DRESS"
+      }
+     ]
+    },
+    {
+     "contrast": "pin_pen",
+     "words": [
+      {
+       "w": "bin",
+       "set": "KIT"
+      },
+      {
+       "w": "ben",
+       "set": "DRESS"
+      }
+     ]
+    }
+   ],
+   "display": [
+    "tot",
+    "him",
+    "luck",
+    "don",
+    "put",
+    "pawed",
+    "ben",
+    "kin",
+    "look",
+    "tuck",
+    "bin",
+    "hock",
+    "buck",
+    "could",
+    "pen",
+    "dawn",
+    "taught",
+    "caught",
+    "hawk",
+    "book",
+    "cot",
+    "took",
+    "pin",
+    "hem",
+    "tin",
+    "ken",
+    "putt",
+    "ten",
+    "pod",
+    "cud"
+   ]
+  },
+  {
+   "id": "b",
+   "title": {
+    "en": "Page 2",
+    "es": "Página 2"
+   },
+   "rows": [
+    {
+     "contrast": "foot_goose",
+     "words": [
+      {
+       "w": "soot",
+       "set": "FOOT"
+      },
+      {
+       "w": "suit",
+       "set": "GOOSE"
+      }
+     ]
+    },
+    {
+     "contrast": "foot_goose",
+     "words": [
+      {
+       "w": "could",
+       "set": "FOOT"
+      },
+      {
+       "w": "cooed",
+       "set": "GOOSE"
+      }
+     ]
+    },
+    {
+     "contrast": "foot_goose",
+     "words": [
+      {
+       "w": "hood",
+       "set": "FOOT"
+      },
+      {
+       "w": "hoot",
+       "set": "GOOSE"
+      }
+     ]
+    },
+    {
+     "contrast": "foot_goose",
+     "words": [
+      {
+       "w": "shook",
+       "set": "FOOT"
+      },
+      {
+       "w": "shoot",
+       "set": "GOOSE"
+      }
+     ]
+    },
+    {
+     "contrast": "foot_goose",
+     "words": [
+      {
+       "w": "cook",
+       "set": "FOOT"
+      },
+      {
+       "w": "kook",
+       "set": "GOOSE"
+      }
+     ]
+    },
+    {
+     "contrast": "near_square",
+     "words": [
+      {
+       "w": "beer",
+       "set": "NEAR"
+      },
+      {
+       "w": "bear",
+       "set": "SQUARE"
+      }
+     ]
+    },
+    {
+     "contrast": "near_square",
+     "words": [
+      {
+       "w": "fear",
+       "set": "NEAR"
+      },
+      {
+       "w": "fair",
+       "set": "SQUARE"
+      }
+     ]
+    },
+    {
+     "contrast": "near_square",
+     "words": [
+      {
+       "w": "here",
+       "set": "NEAR"
+      },
+      {
+       "w": "hair",
+       "set": "SQUARE"
+      }
+     ]
+    },
+    {
+     "contrast": "near_square",
+     "words": [
+      {
+       "w": "peer",
+       "set": "NEAR"
+      },
+      {
+       "w": "pair",
+       "set": "SQUARE"
+      }
+     ]
+    },
+    {
+     "contrast": "near_square",
+     "words": [
+      {
+       "w": "cheer",
+       "set": "NEAR"
+      },
+      {
+       "w": "chair",
+       "set": "SQUARE"
+      }
+     ]
+    },
+    {
+     "contrast": "nurse_square",
+     "words": [
+      {
+       "w": "fur",
+       "set": "NURSE"
+      },
+      {
+       "w": "fair",
+       "set": "SQUARE"
+      }
+     ]
+    },
+    {
+     "contrast": "nurse_square",
+     "words": [
+      {
+       "w": "stir",
+       "set": "NURSE"
+      },
+      {
+       "w": "stair",
+       "set": "SQUARE"
+      }
+     ]
+    },
+    {
+     "contrast": "nurse_square",
+     "words": [
+      {
+       "w": "purr",
+       "set": "NURSE"
+      },
+      {
+       "w": "pair",
+       "set": "SQUARE"
+      }
+     ]
+    },
+    {
+     "contrast": "nurse_square",
+     "words": [
+      {
+       "w": "cur",
+       "set": "NURSE"
+      },
+      {
+       "w": "care",
+       "set": "SQUARE"
+      }
+     ]
+    },
+    {
+     "contrast": "nurse_square",
+     "words": [
+      {
+       "w": "her",
+       "set": "NURSE"
+      },
+      {
+       "w": "hair",
+       "set": "SQUARE"
+      }
+     ]
+    }
+   ],
+   "display": [
+    "peer",
+    "could",
+    "pair",
+    "cheer",
+    "fair",
+    "here",
+    "kook",
+    "fear",
+    "soot",
+    "hair",
+    "cooed",
+    "stir",
+    "fair",
+    "beer",
+    "pair",
+    "chair",
+    "purr",
+    "hood",
+    "shoot",
+    "hair",
+    "hoot",
+    "her",
+    "cur",
+    "suit",
+    "stair",
+    "care",
+    "bear",
+    "shook",
+    "cook",
+    "fur"
+   ]
+  },
+  {
+   "id": "c",
+   "title": {
+    "en": "Page 3",
+    "es": "Página 3"
+   },
+   "rows": [
+    {
+     "contrast": "mary_marry_merry",
+     "words": [
+      {
+       "w": "Mary",
+       "set": "MARY"
+      },
+      {
+       "w": "marry",
+       "set": "MARRY"
+      },
+      {
+       "w": "merry",
+       "set": "MERRY"
+      }
+     ]
+    },
+    {
+     "contrast": "mary_marry_merry",
+     "words": [
+      {
+       "w": "fairy",
+       "set": "MARY"
+      },
+      {
+       "w": "ferry",
+       "set": "MERRY"
+      }
+     ]
+    },
+    {
+     "contrast": "mary_marry_merry",
+     "words": [
+      {
+       "w": "hairy",
+       "set": "MARY"
+      },
+      {
+       "w": "Harry",
+       "set": "MARRY"
+      }
+     ]
+    },
+    {
+     "contrast": "mary_marry_merry",
+     "words": [
+      {
+       "w": "dairy",
+       "set": "MARY"
+      },
+      {
+       "w": "Derry",
+       "set": "MERRY"
+      }
+     ]
+    },
+    {
+     "contrast": "mary_marry_merry",
+     "words": [
+      {
+       "w": "vary",
+       "set": "MARY"
+      },
+      {
+       "w": "very",
+       "set": "MERRY"
+      }
+     ]
+    },
+    {
+     "contrast": "cure_force",
+     "words": [
+      {
+       "w": "poor",
+       "set": "CURE"
+      },
+      {
+       "w": "pour",
+       "set": "FORCE"
+      }
+     ]
+    },
+    {
+     "contrast": "cure_force",
+     "words": [
+      {
+       "w": "tour",
+       "set": "CURE"
+      },
+      {
+       "w": "tore",
+       "set": "FORCE"
+      }
+     ]
+    },
+    {
+     "contrast": "cure_force",
+     "words": [
+      {
+       "w": "cure",
+       "set": "CURE"
+      },
+      {
+       "w": "core",
+       "set": "FORCE"
+      }
+     ]
+    },
+    {
+     "contrast": "cure_force",
+     "words": [
+      {
+       "w": "moor",
+       "set": "CURE"
+      },
+      {
+       "w": "more",
+       "set": "FORCE"
+      }
+     ]
+    },
+    {
+     "contrast": "cure_force",
+     "words": [
+      {
+       "w": "lure",
+       "set": "CURE"
+      },
+      {
+       "w": "lore",
+       "set": "FORCE"
+      }
+     ]
+    },
+    {
+     "contrast": "north_force",
+     "words": [
+      {
+       "w": "horse",
+       "set": "NORTH"
+      },
+      {
+       "w": "hoarse",
+       "set": "FORCE"
+      }
+     ]
+    },
+    {
+     "contrast": "north_force",
+     "words": [
+      {
+       "w": "war",
+       "set": "NORTH"
+      },
+      {
+       "w": "wore",
+       "set": "FORCE"
+      }
+     ]
+    },
+    {
+     "contrast": "north_force",
+     "words": [
+      {
+       "w": "for",
+       "set": "NORTH"
+      },
+      {
+       "w": "four",
+       "set": "FORCE"
+      }
+     ]
+    }
+   ],
+   "display": [
+    "poor",
+    "more",
+    "hairy",
+    "four",
+    "very",
+    "ferry",
+    "Mary",
+    "tour",
+    "Derry",
+    "wore",
+    "for",
+    "pour",
+    "lure",
+    "Harry",
+    "merry",
+    "dairy",
+    "tore",
+    "lore",
+    "cure",
+    "hoarse",
+    "fairy",
+    "war",
+    "vary",
+    "moor",
+    "core",
+    "marry",
+    "horse"
+   ]
+  },
+  {
+   "id": "d",
+   "title": {
+    "en": "Page 4",
+    "es": "Página 4"
+   },
+   "rows": [
+    {
+     "contrast": "bath_trap",
+     "words": [
+      {
+       "w": "bath",
+       "set": "BATH"
+      },
+      {
+       "w": "trap",
+       "set": "TRAP"
+      }
+     ]
+    },
+    {
+     "contrast": "bath_trap",
+     "words": [
+      {
+       "w": "glass",
+       "set": "BATH"
+      },
+      {
+       "w": "gas",
+       "set": "TRAP"
+      }
+     ]
+    },
+    {
+     "contrast": "bath_trap",
+     "words": [
+      {
+       "w": "dance",
+       "set": "BATH"
+      },
+      {
+       "w": "pants",
+       "set": "TRAP"
+      }
+     ]
+    },
+    {
+     "contrast": "trap_nasal",
+     "words": [
+      {
+       "w": "ban",
+       "set": "TRAP_N"
+      },
+      {
+       "w": "bat",
+       "set": "TRAP"
+      }
+     ]
+    },
+    {
+     "contrast": "trap_nasal",
+     "words": [
+      {
+       "w": "man",
+       "set": "TRAP_N"
+      },
+      {
+       "w": "mat",
+       "set": "TRAP"
+      }
+     ]
+    },
+    {
+     "contrast": "trap_nasal",
+     "words": [
+      {
+       "w": "pan",
+       "set": "TRAP_N"
+      },
+      {
+       "w": "pat",
+       "set": "TRAP"
+      }
+     ]
+    },
+    {
+     "contrast": "price_voicing",
+     "words": [
+      {
+       "w": "ride",
+       "set": "PRICE_V"
+      },
+      {
+       "w": "write",
+       "set": "PRICE_VL"
+      }
+     ]
+    },
+    {
+     "contrast": "price_voicing",
+     "words": [
+      {
+       "w": "side",
+       "set": "PRICE_V"
+      },
+      {
+       "w": "site",
+       "set": "PRICE_VL"
+      }
+     ]
+    },
+    {
+     "contrast": "mouth_voicing",
+     "words": [
+      {
+       "w": "loud",
+       "set": "MOUTH_V"
+      },
+      {
+       "w": "lout",
+       "set": "MOUTH_VL"
+      }
+     ]
+    },
+    {
+     "contrast": "mouth_voicing",
+     "words": [
+      {
+       "w": "cloud",
+       "set": "MOUTH_V"
+      },
+      {
+       "w": "clout",
+       "set": "MOUTH_VL"
+      }
+     ]
+    },
+    {
+     "contrast": "rhotic",
+     "words": [
+      {
+       "w": "card",
+       "set": "START"
+      },
+      {
+       "w": "cod",
+       "set": "LOT"
+      }
+     ]
+    },
+    {
+     "contrast": "rhotic",
+     "words": [
+      {
+       "w": "bird",
+       "set": "NURSE"
+      },
+      {
+       "w": "bud",
+       "set": "STRUT"
+      }
+     ]
+    }
+   ],
+   "display": [
+    "pants",
+    "bud",
+    "lout",
+    "pat",
+    "site",
+    "glass",
+    "card",
+    "dance",
+    "clout",
+    "side",
+    "ban",
+    "man",
+    "trap",
+    "bird",
+    "write",
+    "pan",
+    "gas",
+    "loud",
+    "bat",
+    "cod",
+    "mat",
+    "cloud",
+    "bath",
+    "ride"
+   ]
+  }
+ ],
+ "contrasts": {
+  "cot_caught": [
+   "LOT",
+   "THOUGHT"
+  ],
+  "foot_strut": [
+   "FOOT",
+   "STRUT"
+  ],
+  "pin_pen": [
+   "KIT",
+   "DRESS"
+  ],
+  "foot_goose": [
+   "FOOT",
+   "GOOSE"
+  ],
+  "near_square": [
+   "NEAR",
+   "SQUARE"
+  ],
+  "nurse_square": [
+   "NURSE",
+   "SQUARE"
+  ],
+  "mary_marry_merry": [
+   "MARY",
+   "MARRY",
+   "MERRY"
+  ],
+  "cure_force": [
+   "CURE",
+   "FORCE"
+  ],
+  "north_force": [
+   "NORTH",
+   "FORCE"
+  ],
+  "bath_trap": [
+   "BATH",
+   "TRAP"
+  ],
+  "trap_nasal": [
+   "TRAP_N",
+   "TRAP"
+  ],
+  "price_voicing": [
+   "PRICE_V",
+   "PRICE_VL"
+  ],
+  "mouth_voicing": [
+   "MOUTH_V",
+   "MOUTH_VL"
+  ]
+ }
+}

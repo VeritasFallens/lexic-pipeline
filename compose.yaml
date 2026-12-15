@@ -1,0 +1,10 @@
+# podman compose up   (or docker compose)  -- runs one processing pass; state stays in the bind mounts
+services:
+  process:
+    image: accent-analyzer
+    build: .
+    command: ["--pull", "--all-new", "--refresh-reports"]
+    volumes:
+      - ./data:/app/data
+      - ./passage/v3run:/app/passage/v3run
+      - ./collect/private:/app/collect/private

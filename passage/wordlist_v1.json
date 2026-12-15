@@ -1,0 +1,370 @@
+{
+ "schema": "accent-coach-wordlist/1",
+ "instructions": {
+  "en": "Read each word once, left to right, row by row, as a plain list: a short pause between words, your everyday accent, no special 'dictionary' voice. About a minute.",
+  "es": "Lee cada palabra una vez, de izquierda a derecha y fila por fila, como una lista: una pausa breve entre palabras, tu acento de siempre, sin voz de 'diccionario'. Alrededor de un minuto."
+ },
+ "rows": [
+  {
+   "contrast": "cot_caught",
+   "words": [
+    {
+     "w": "cot",
+     "set": "LOT"
+    },
+    {
+     "w": "caught",
+     "set": "THOUGHT"
+    }
+   ]
+  },
+  {
+   "contrast": "cot_caught",
+   "words": [
+    {
+     "w": "don",
+     "set": "LOT"
+    },
+    {
+     "w": "dawn",
+     "set": "THOUGHT"
+    }
+   ]
+  },
+  {
+   "contrast": "cot_caught",
+   "words": [
+    {
+     "w": "tot",
+     "set": "LOT"
+    },
+    {
+     "w": "taught",
+     "set": "THOUGHT"
+    }
+   ]
+  },
+  {
+   "contrast": "cot_caught",
+   "words": [
+    {
+     "w": "hock",
+     "set": "LOT"
+    },
+    {
+     "w": "hawk",
+     "set": "THOUGHT"
+    }
+   ]
+  },
+  {
+   "contrast": "cot_caught",
+   "words": [
+    {
+     "w": "pod",
+     "set": "LOT"
+    },
+    {
+     "w": "pawed",
+     "set": "THOUGHT"
+    }
+   ]
+  },
+  {
+   "contrast": "foot_strut",
+   "words": [
+    {
+     "w": "put",
+     "set": "FOOT"
+    },
+    {
+     "w": "putt",
+     "set": "STRUT"
+    }
+   ]
+  },
+  {
+   "contrast": "foot_strut",
+   "words": [
+    {
+     "w": "look",
+     "set": "FOOT"
+    },
+    {
+     "w": "luck",
+     "set": "STRUT"
+    }
+   ]
+  },
+  {
+   "contrast": "foot_strut",
+   "words": [
+    {
+     "w": "book",
+     "set": "FOOT"
+    },
+    {
+     "w": "buck",
+     "set": "STRUT"
+    }
+   ]
+  },
+  {
+   "contrast": "foot_strut",
+   "words": [
+    {
+     "w": "took",
+     "set": "FOOT"
+    },
+    {
+     "w": "tuck",
+     "set": "STRUT"
+    }
+   ]
+  },
+  {
+   "contrast": "pin_pen",
+   "words": [
+    {
+     "w": "pin",
+     "set": "KIT"
+    },
+    {
+     "w": "pen",
+     "set": "DRESS"
+    }
+   ]
+  },
+  {
+   "contrast": "pin_pen",
+   "words": [
+    {
+     "w": "tin",
+     "set": "KIT"
+    },
+    {
+     "w": "ten",
+     "set": "DRESS"
+    }
+   ]
+  },
+  {
+   "contrast": "pin_pen",
+   "words": [
+    {
+     "w": "kin",
+     "set": "KIT"
+    },
+    {
+     "w": "ken",
+     "set": "DRESS"
+    }
+   ]
+  },
+  {
+   "contrast": "pin_pen",
+   "words": [
+    {
+     "w": "him",
+     "set": "KIT"
+    },
+    {
+     "w": "hem",
+     "set": "DRESS"
+    }
+   ]
+  },
+  {
+   "contrast": "mary_marry_merry",
+   "words": [
+    {
+     "w": "Mary",
+     "set": "MARY"
+    },
+    {
+     "w": "marry",
+     "set": "MARRY"
+    },
+    {
+     "w": "merry",
+     "set": "MERRY"
+    }
+   ]
+  },
+  {
+   "contrast": "nurse_square",
+   "words": [
+    {
+     "w": "fur",
+     "set": "NURSE"
+    },
+    {
+     "w": "fair",
+     "set": "SQUARE"
+    }
+   ]
+  },
+  {
+   "contrast": "nurse_square",
+   "words": [
+    {
+     "w": "stir",
+     "set": "NURSE"
+    },
+    {
+     "w": "stair",
+     "set": "SQUARE"
+    }
+   ]
+  },
+  {
+   "contrast": "nurse_square",
+   "words": [
+    {
+     "w": "purr",
+     "set": "NURSE"
+    },
+    {
+     "w": "pair",
+     "set": "SQUARE"
+    }
+   ]
+  },
+  {
+   "contrast": "cure_force",
+   "words": [
+    {
+     "w": "poor",
+     "set": "CURE"
+    },
+    {
+     "w": "pour",
+     "set": "FORCE"
+    }
+   ]
+  },
+  {
+   "contrast": "cure_force",
+   "words": [
+    {
+     "w": "tour",
+     "set": "CURE"
+    },
+    {
+     "w": "tore",
+     "set": "FORCE"
+    }
+   ]
+  },
+  {
+   "contrast": "bath_trap",
+   "words": [
+    {
+     "w": "bath",
+     "set": "BATH"
+    },
+    {
+     "w": "trap",
+     "set": "TRAP"
+    }
+   ]
+  },
+  {
+   "contrast": "bath_trap",
+   "words": [
+    {
+     "w": "grass",
+     "set": "BATH"
+    },
+    {
+     "w": "gas",
+     "set": "TRAP"
+    }
+   ]
+  },
+  {
+   "contrast": "bath_trap",
+   "words": [
+    {
+     "w": "dance",
+     "set": "BATH"
+    },
+    {
+     "w": "pants",
+     "set": "TRAP"
+    }
+   ]
+  },
+  {
+   "contrast": "bath_trap",
+   "words": [
+    {
+     "w": "path",
+     "set": "BATH"
+    },
+    {
+     "w": "pat",
+     "set": "TRAP"
+    }
+   ]
+  },
+  {
+   "contrast": "rhotic",
+   "words": [
+    {
+     "w": "card",
+     "set": "START"
+    },
+    {
+     "w": "cod",
+     "set": "LOT"
+    }
+   ]
+  },
+  {
+   "contrast": "rhotic",
+   "words": [
+    {
+     "w": "bird",
+     "set": "NURSE"
+    },
+    {
+     "w": "bud",
+     "set": "STRUT"
+    }
+   ]
+  }
+ ],
+ "contrasts": {
+  "cot_caught": [
+   "LOT",
+   "THOUGHT"
+  ],
+  "foot_strut": [
+   "FOOT",
+   "STRUT"
+  ],
+  "pin_pen": [
+   "KIT",
+   "DRESS"
+  ],
+  "mary_marry_merry": [
+   "MARY",
+   "MARRY",
+   "MERRY"
+  ],
+  "nurse_square": [
+   "NURSE",
+   "SQUARE"
+  ],
+  "cure_force": [
+   "CURE",
+   "FORCE"
+  ],
+  "bath_trap": [
+   "BATH",
+   "TRAP"
+  ]
+ },
+ "version": 1
+}

@@ -1,0 +1,5 @@
+__pycache__/
+data/
+passage/v3run/
+collect/private/
+passage/dict/english_us_mfa+supp.dict

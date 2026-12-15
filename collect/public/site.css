@@ -1,0 +1,62 @@
+/* lexic.live shared styles: one look for every page (TASKS 30, 2026-12-14).
+   Fonts and palette from the recording pages (IBM Plex Sans for text, Source Serif 4 for headings and reading text);
+   buttons, toggles and sliders in the inspector's style (white, hairline border, dark when on), with a filled
+   `primary` for the one main action on a screen and a red `rec` for recording. Pages keep their own layout rules;
+   anything two pages need goes here. Load after the Google Fonts link, before a page's own <style>. */
+
+:root {
+  --bg: #f7f7f5; --panel: #fff; --line: #d9d9d4; --ink: #1d1d1b; --muted: #6b6b66;
+  --accent: #2557a7; --good: #1d7a3e; --bad: #b3261e; --warn: #9a6700;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  /* the inspector's names, kept as aliases */
+  --sub: var(--muted); --acc: var(--accent); --meas: #0b6b4f; --exp: #7a5c00; --grey: #9aa1ad; --round: #b14a00;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--sans); }
+h1, h2 { font-family: var(--serif); font-weight: 600; }
+h1 { font-size: 1.45rem; line-height: 1.25; margin: 6px 0 4px; }
+a { color: var(--accent); }
+.sub { color: var(--muted); font-size: .9rem; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+[hidden] { display: none !important; }
+.good { color: var(--good); } .bad { color: var(--bad); } .warn { color: var(--warn); }
+
+/* ---- buttons: neutral by default (the inspector's), filled only for the main action */
+button, .button {
+  font: inherit; font-size: .95rem; line-height: 1.3; padding: 7px 13px; border: 1px solid var(--line); border-radius: 7px;
+  background: #fff; color: var(--ink); cursor: pointer; text-decoration: none; display: inline-block;
+}
+button:hover:not(:disabled), .button:hover { background: #f1f1ee; }
+button:focus-visible, .button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.on, .button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+button.primary, .button.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+button.primary:hover:not(:disabled), .button.primary:hover { background: #1d4a90; }
+button.rec { background: var(--bad); color: #fff; border-color: var(--bad); font-weight: 600; }
+button.rec:hover:not(:disabled) { background: #97201a; }
+button.ghost { background: #fff; color: var(--ink); }
+button:disabled { opacity: .45; cursor: default; }
+
+/* segmented control: a row of buttons, one on */
+.seg { display: inline-flex; }
+.seg > button { border-radius: 0; margin-left: -1px; }
+.seg > button:first-child { border-radius: 7px 0 0 7px; margin-left: 0; }
+.seg > button:last-child { border-radius: 0 7px 7px 0; }
+
+/* text fields and dropdowns */
+input[type=text], input[type=email], input[type=number], input:not([type]), select, textarea {
+  font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: inherit; max-width: 100%;
+}
+
+/* sliders, checkboxes, progress */
+input[type=range], input[type=checkbox], input[type=radio], progress { accent-color: var(--ink); }
+
+/* ---- the site header (site.js renders it) */
+.site-head { display: flex; align-items: center; gap: 6px 16px; flex-wrap: wrap; padding: 4px 0 10px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+.site-head .brand { font-family: var(--serif); font-weight: 600; font-size: 1.15rem; color: var(--ink); text-decoration: none; margin-right: 4px; }
+.site-head nav { display: flex; gap: 2px 14px; flex-wrap: wrap; flex: 1 1 auto; }
+.site-head nav a { color: var(--muted); text-decoration: none; font-size: .92rem; padding: 2px 0; border-bottom: 2px solid transparent; }
+.site-head nav a:hover { color: var(--ink); }
+.site-head nav a.here { color: var(--ink); border-bottom-color: var(--ink); }
+.site-head .seg { margin-left: auto; } .site-head .seg button { padding: 3px 10px; font-size: .82rem; }
+@media (max-width: 560px) { .site-head nav { order: 3; flex-basis: 100%; } }

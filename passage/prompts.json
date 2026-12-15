@@ -1,0 +1,88 @@
+[
+ {
+  "id": "school",
+  "title": {
+   "en": "School days",
+   "es": "Los años de escuela"
+  },
+  "questions": {
+   "en": [
+    "Think back to your school years. What did the building look like, and how did you get to school each morning?",
+    "Which did you like more, and why: reading or maths? Music or sport? The lessons or the breaks between them?",
+    "Name three teachers you remember, and one thing each of them used to say.",
+    "What did you eat at lunch, what did you do after school, and what books did you read?"
+   ],
+   "es": [
+    "Piensa en tus años de escuela. ¿Cómo era el edificio y cómo llegabas al colegio cada mañana?",
+    "¿Qué te gustaba más y por qué: leer o las matemáticas? ¿La música o el deporte? ¿Las clases o los recreos?",
+    "Nombra a tres profesores que recuerdes y una cosa que cada uno solía decir.",
+    "¿Qué comías en el almuerzo, qué hacías después de clase y qué libros leías?"
+   ]
+  },
+  "targets": [
+   "GOOSE",
+   "FLEECE",
+   "FOOT",
+   "KIT",
+   "STRUT",
+   "BATH"
+  ]
+ },
+ {
+  "id": "meal",
+  "title": {
+   "en": "A meal for friends",
+   "es": "Una comida para amigos"
+  },
+  "questions": {
+   "en": [
+    "Imagine you are cooking dinner for a few friends. Walk me through the whole meal, from what is on the table when they arrive to the last thing you serve.",
+    "Name five things you would need to buy for it, and where you would get each one.",
+    "Some choices — pick one of each and say why: cheese or meat first? Beans or peas? Something sweet at the end, or fruit? Tea, coffee or juice with it?",
+    "Is there one dish you cook really well? Tell me how you make it, step by step."
+   ],
+   "es": [
+    "Imagina que preparas una cena para unos amigos. Cuéntame toda la comida, desde lo que hay en la mesa cuando llegan hasta lo último que sirves.",
+    "Nombra cinco cosas que tendrías que comprar y dónde conseguirías cada una.",
+    "Algunas elecciones — escoge una de cada par y di por qué: ¿queso o carne primero? ¿Judías o guisantes? ¿Algo dulce al final, o fruta? ¿Té, café o zumo para acompañar?",
+    "¿Hay un plato que cocines muy bien? Cuéntame cómo lo haces, paso a paso."
+   ]
+  },
+  "targets": [
+   "FLEECE",
+   "GOOSE",
+   "FOOT",
+   "DRESS",
+   "TRAP"
+  ]
+ },
+ {
+  "id": "water",
+  "title": {
+   "en": "Somewhere by the water",
+   "es": "Un lugar junto al agua"
+  },
+  "questions": {
+   "en": [
+    "Tell me about a beach, lake, river or pool you know well. How do you get there, and how long does it take?",
+    "Which do you prefer, and why: the sea or a lake? A pool or a river? Cool water or warm? Morning or afternoon?",
+    "List everything you would put in your bag for a whole day there.",
+    "What do people eat and drink there, and what do you see on the way home?"
+   ],
+   "es": [
+    "Cuéntame sobre una playa, un lago, un río o una piscina que conozcas bien. ¿Cómo se llega y cuánto se tarda?",
+    "¿Qué prefieres y por qué: el mar o un lago? ¿Una piscina o un río? ¿Agua fría o templada? ¿Por la mañana o por la tarde?",
+    "Enumera todo lo que meterías en la bolsa para pasar allí el día entero.",
+    "¿Qué come y bebe la gente allí, y qué ves de camino a casa?"
+   ]
+  },
+  "targets": [
+   "FLEECE",
+   "GOOSE",
+   "FOOT",
+   "STRUT",
+   "TRAP",
+   "GOAT"
+  ]
+ }
+]

@@ -1,0 +1,187 @@
+{
+ "note": "GOAT and FACE paths for the vowel-chart tour; chart coords as in vowel-synth.js; written by passage/tour_paths.py",
+ "paths": [
+  {
+   "id": "goat_ga",
+   "set": "GOAT",
+   "kind": "glide",
+   "label": {
+    "en": "General American",
+    "es": "inglés estadounidense general"
+   },
+   "ipa": "oʊ",
+   "groups": [
+    "ga",
+    "admin"
+   ],
+   "points": [
+    [
+     0.95,
+     0.49,
+     0.3
+    ],
+    [
+     0.85,
+     0.33,
+     0.85
+    ]
+   ],
+   "source": "pool",
+   "n_speakers": 9,
+   "cite": "Measured in 9 speakers recorded for this project (20% → 80% of the vowel)"
+  },
+  {
+   "id": "goat_ssbe",
+   "set": "GOAT",
+   "kind": "glide",
+   "label": {
+    "en": "Southern British",
+    "es": "inglés británico del sur"
+   },
+   "ipa": "əʊ",
+   "groups": [],
+   "points": [
+    [
+     0.63,
+     0.64,
+     0.2
+    ],
+    [
+     0.89,
+     0.37,
+     0.6
+    ]
+   ],
+   "source": "literature",
+   "cite": "Estimate, tuned by ear; transcribed [əʊ] as in Roach 2004 (JIPA 34)",
+   "url": "https://doi.org/10.1017/S0025100304001768"
+  },
+  {
+   "id": "goat_au",
+   "set": "GOAT",
+   "kind": "glide",
+   "label": {
+    "en": "Australian",
+    "es": "inglés australiano"
+   },
+   "ipa": "əʉ",
+   "groups": [],
+   "points": [
+    [
+     0.69,
+     0.73,
+     0.4
+    ],
+    [
+     0.26,
+     0.38,
+     0.8
+    ]
+   ],
+   "source": "literature",
+   "cite": "Cox & Palethorpe 2007 (JIPA 37), read from their Figure 2",
+   "url": "https://doi.org/10.1017/S0025100307003192"
+  },
+  {
+   "id": "goat_nengland",
+   "set": "GOAT",
+   "kind": "steady",
+   "label": {
+    "en": "Sheffield",
+    "es": "Sheffield"
+   },
+   "ipa": "oː",
+   "groups": [],
+   "points": [
+    [
+     0.65,
+     0.51,
+     0.8
+    ]
+   ],
+   "source": "literature",
+   "cite": "Williams 2013 (PhD thesis, University of Sheffield), Table 4.6: 9 Sheffield men, mean of 25% and 75% of the vowel",
+   "url": "https://etheses.whiterose.ac.uk/id/eprint/3716/1/D_Williams_PhD_thesis.pdf"
+  },
+  {
+   "id": "goat_limerick",
+   "set": "GOAT",
+   "kind": "steady",
+   "label": {
+    "en": "Limerick",
+    "es": "Limerick"
+   },
+   "ipa": "oː",
+   "groups": [
+    "irish_limerick"
+   ],
+   "points": [
+    [
+     0.81,
+     0.41,
+     0.8
+    ]
+   ],
+   "source": "pool",
+   "n_speakers": 3,
+   "cite": "Measured in 3 speakers recorded for this project (mean of 20% and 80% of the vowel)"
+  },
+  {
+   "id": "face_ga",
+   "set": "FACE",
+   "kind": "glide",
+   "label": {
+    "en": "General American",
+    "es": "inglés estadounidense general"
+   },
+   "ipa": "eɪ",
+   "groups": [
+    "ga",
+    "admin"
+   ],
+   "points": [
+    [
+     0.08,
+     0.32,
+     0
+    ],
+    [
+     0.11,
+     0.18,
+     0
+    ]
+   ],
+   "source": "pool",
+   "n_speakers": 9,
+   "cite": "Measured in 9 speakers recorded for this project (20% → 80% of the vowel)"
+  },
+  {
+   "id": "face_ulster",
+   "set": "FACE",
+   "kind": "glide",
+   "label": {
+    "en": "Ulster",
+    "es": "Úlster"
+   },
+   "ipa": "eː",
+   "groups": [
+    "irish_ulster"
+   ],
+   "points": [
+    [
+     0.0,
+     0.26,
+     0
+    ],
+    [
+     0.14,
+     0.31,
+     0
+    ]
+   ],
+   "source": "pool",
+   "n_speakers": 3,
+   "cite": "Measured in 3 speakers recorded for this project (20% → 80% of the vowel)"
+  }
+ ]
+}
