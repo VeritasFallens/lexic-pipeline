@@ -2,6 +2,8 @@
 
 The processing side of [lexic.live](https://lexic.live), a pronunciation-research site. People read a short story and a word list and talk for a minute. A self-hosted server then measures their vowels and publishes a report back to them on the site.
 
+It runs unattended on a self-hosted Fedora server: rootless podman on systemd timers, NVIDIA GPU passthrough and a heartbeat to the site's admin page. The [architecture](#architecture) section explains the operations choices.
+
 This repo is a curated part of a private research project. It holds the processing pipeline, how it is deployed and scheduled, and the vowel synthesiser page. Participant recordings and measurements, the site's server-side upload API and the research log are not included, so the pipeline can't run end to end from this repo alone.
 
 ## Architecture
