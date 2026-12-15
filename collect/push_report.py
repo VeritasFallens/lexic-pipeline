@@ -22,8 +22,8 @@ def main():
     files = {"report_html": ("report.html", (d/"report.html").read_bytes(), "text/html"), "report_json": ("report.json", (d/"report.json").read_bytes(), "application/json")}
     for f in sorted(d.glob("inspect_p[1-5].json")):          # speech-inspector bundles; legacy inspect_full.json is not sent
         files[f.stem] = (f.name, f.read_bytes(), "application/json")
-    body, bnd = multipart({"k": admin, "report_for": a.tag}, files)
-    req = urllib.request.Request(BASE, data=body, headers={"Content-Type": f"multipart/form-data; boundary={bnd}"})
+    body, bnd = multipart({"report_for": a.tag}, files)
+    req = urllib.request.Request(BASE, data=body, headers={"Content-Type": f"multipart/form-data; boundary={bnd}", "X-Lexic-Key": admin})
     print(json.load(urllib.request.urlopen(req)))
     tok = next((k for k, v in store["tokens"].items() if v["tag"] == a.tag), None)
     if tok: print(f"view: {BASE}?k={tok}&report=1")

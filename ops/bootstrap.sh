@@ -28,7 +28,7 @@ quiet, force_every, state = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]; sta
 store = json.load(open("/opt/accent/tree/collect/private/collect-tokens.json"))
 admin = next(k for k, v in store["tokens"].items() if v["group"] == "admin")
 try:
-    lst = json.load(urllib.request.urlopen("https://lexic.live/collect/upload.php?" + urllib.parse.urlencode({"k": admin, "list": 1}), timeout=30))
+    lst = json.load(urllib.request.urlopen(urllib.request.Request("https://lexic.live/collect/upload.php?list=1", headers={"X-Lexic-Key": admin}), timeout=30))
 except Exception as e:
     print("skip network"); sys.exit()
 files = sorted(f["path"] + ":" + str(f["bytes"]) for f in lst.get("files", []) if f["path"].endswith(".wav"))
@@ -60,7 +60,7 @@ python3 - "$STATE" <<'PY' || true
 import json, sys, urllib.request, urllib.parse, hashlib, time
 state = sys.argv[1]
 store = json.load(open("/opt/accent/tree/collect/private/collect-tokens.json")); admin = next(k for k, v in store["tokens"].items() if v["group"] == "admin")
-lst = json.load(urllib.request.urlopen("https://lexic.live/collect/upload.php?" + urllib.parse.urlencode({"k": admin, "list": 1}), timeout=30))
+lst = json.load(urllib.request.urlopen(urllib.request.Request("https://lexic.live/collect/upload.php?list=1", headers={"X-Lexic-Key": admin}), timeout=30))
 files = sorted(f["path"] + ":" + str(f["bytes"]) for f in lst.get("files", []) if f["path"].endswith(".wav"))
 open(f"{state}/digest", "w").write(hashlib.sha1("\n".join(files).encode()).hexdigest()); open(f"{state}/last_pass", "w").write(str(time.time()))
 PY
@@ -68,8 +68,8 @@ python3 - "$start" "$end" "$rc" "$decide" <<'PY' || true
 import json, sys, urllib.request, urllib.parse
 start, end, rc, why = sys.argv[1:5]
 store = json.load(open("/opt/accent/tree/collect/private/collect-tokens.json")); admin = next(k for k, v in store["tokens"].items() if v["group"] == "admin")
-body = urllib.parse.urlencode({"k": admin, "heartbeat": json.dumps({"started": start, "finished": end, "rc": int(rc), "host": "analyzer-server", "why": why})}).encode()
-urllib.request.urlopen("https://lexic.live/collect/upload.php", data=body, timeout=30).read()
+body = urllib.parse.urlencode({"heartbeat": json.dumps({"started": start, "finished": end, "rc": int(rc), "host": "analyzer-server", "why": why})}).encode()
+urllib.request.urlopen(urllib.request.Request("https://lexic.live/collect/upload.php", data=body, headers={"X-Lexic-Key": admin}), timeout=30).read()
 PY
 [ -n "${HEARTBEAT_URL:-}" ] && [ "$rc" = 0 ] && curl -fsS -m 10 "$HEARTBEAT_URL" >/dev/null 2>&1
 exit $rc
