@@ -113,7 +113,9 @@ lit("goat_ssbe", "GOAT", "glide", L("Southern British", "inglés británico del 
     "https://doi.org/10.1017/S0025100304001768",
     # no published Hz values could be checked (Ferragne & Pellegrino 2010 is paywalled), so these are reasonable
     # adult-male guesses, then tuned by ear. A fronted [əʉ] ending (F2 rising to ~1550 Hz, Kerswill & Torgersen 2008)
-    # was tried first; the [əʊ] ending, back and rounded, was chosen by ear:
+    # was tried first; on listening it is a real variant, but [əʊ] is the more familiar form and the one Roach 2004
+    # transcribes, so the ending is [əʊ], back and rounded (found later and not applied: Williams 2013, Table 4.4,
+    # measures SSBE men's GOAT ending fronted, F2 1322 -> 1453 Hz):
     # F1 540 -> 400 Hz, F2 1300 -> 1050 Hz, lips .2 -> .6
     hz=[(540, 1300, .2), (400, 1050, .6)])
 # Cox & Palethorpe give GOAT only as a trajectory in a Bark plot (Figure 2, 5 young Sydney men, /hV/); ends read off

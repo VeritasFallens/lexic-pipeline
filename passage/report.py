@@ -242,7 +242,7 @@ def group_pool(tag, S, group):
 def feature_placement(tag):
     """Distance from this speaker to each group on the feature matrix: passage features, standardised over the native
     speakers (median/MAD), mean |delta| to each group's centroid over its other members -- the feature-space
-    placement (passage/g3.py, not in this repo), which separated GA from other English 10/10 where set-centroid distance did not. {group: distance}."""
+    placement (passage/g3.py), which separated GA from other English 10/10 where set-centroid distance did not. {group: distance}."""
     fs = _feature_space(tag)
     if fs is None: return {}
     import g3

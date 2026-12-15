@@ -3,7 +3,8 @@
 
 Counts stressed target-vowel tokens per condition and flags OOV words. Contexts
 that wreck formant measurement -- adjacent /ɹ ɫ ɚ ɝ/ -- are counted separately,
-because the vowel extraction filters them out and they do not count toward
+because the scorer marks such tokens bad_ctx (score_passage3.py, same /ɹ ɫ ɚ ɝ/
+set, either side) and every later step drops them, so they do not count toward
 coverage.
 """
 import re, sys
