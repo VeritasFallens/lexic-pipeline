@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """
-Per-speaker report: the JSON contract (stage 9) plus a self-contained HTML rendering.
+Per-speaker report: the JSON contract plus a self-contained HTML rendering.
 
-    micromamba run -n ssl python passage/report.py --tag admin \
-        --passage passage/v3run/tokens.tsv --mono passage/v3run/tokens_mono_admin.tsv \
-        --out passage/v3run/reports/admin
+    micromamba run -n ssl python passage/report.py --tag TAG \
+        --passage passage/v3run/speakers/TAG/tokens.tsv [--mono .../tokens_spont.tsv] [--wordlist .../tokens_wordlist.tsv] \
+        --out passage/v3run/reports/TAG
 
 Inputs are score_passage3.py token tables (passage: one merged table; monologue optional),
 the recording sidecars in data/collect/<tag>/ for metadata and channel, and the LibriSpeech
 pool for reference. Output: <out>/report.json (the contract) and <out>/report.html.
 Prose is templated from the numbers -- auditable, no model in the loop yet.
 
-Schema 0.7 (TASKS 25): reference_groups rows carry distance_ci and feature_ci, 95 % bootstrap intervals (speaker's
+Schema 0.7: reference_groups rows carry distance_ci and feature_ci, 95 % bootstrap intervals (speaker's
 tokens per set and the group's members resampled, seeded, BOOT_N draws); groups whose intervals overlap are shown
 without an order between them. group_pool is the speaker's own group only with >= OWN_MIN (8) other members, else the
 family (scope "family"; own_n = the own group's other members). 0.6: rhoticity term in the group distance.
@@ -70,7 +70,7 @@ def build(tag, passage_tsv, mono_tsv, wordlist_tsv=None):
 
     # ---- speaker system in own Lobanov space, placement vs pool
     cent, inv, _ = P.native_pool(); S = P.speaker(passage_tsv); rng = np.random.default_rng(0)
-    _m, _sd = P.frame([(r["set"], (float(r["f1"]), float(r["f2"]))) for r in R]); _f0s = [float(r["f0"]) for r in R if r.get("f0")]   # the same frame as S (place_sets.NORM, TASKS 24)
+    _m, _sd = P.frame([(r["set"], (float(r["f1"]), float(r["f2"]))) for r in R]); _f0s = [float(r["f0"]) for r in R if r.get("f0")]   # the same frame as S (place_sets.NORM)
     norm = dict(f1_mean=round(float(_m[0]), 1), f1_sd=round(float(_sd[0]), 1), f2_mean=round(float(_m[1]), 1), f2_sd=round(float(_sd[1]), 1),
                 f0_median=round(float(np.median(_f0s))) if _f0s else None, n_tokens=len(R), **({} if P.NORM == "tokens" else dict(method=P.NORM)))   # z = (Hz - mean) / sd, the same Lobanov scaling as every set's z
     sets = {}
@@ -144,7 +144,7 @@ def build(tag, passage_tsv, mono_tsv, wordlist_tsv=None):
     rc = _reg.get("reading_check")
     # the group is the registry's (a reviewer's regroup must win over the sign-up's own label in the sidecar)
     group = _reg.get("group") or meta.get("group") or chan.get("group", "")
-    gp = group_pool(tag, S, group)                       # the speaker's own group as a second reference, when it has >= 3 other members
+    gp = group_pool(tag, S, group)                       # the speaker's own group (or its family) as a second reference; see group_pool
     rhot = {k: {kk: feats[k].get(kk) for kk in ("value", "n", "verdict", "sets", "baseline")} for k in ("rhoticity_nurse", "rhoticity_start") if k in feats}
     wl_n = len([r for r in csv.DictReader(open(wordlist_tsv), delimiter="\t") if r.get("tracker_unstable") != "True" and r["f1"] and r["set"] not in ("happY", "lettER", "commA") and WL_SET.get(r["word"].lower())]) if wordlist_tsv and Path(wordlist_tsv).exists() else 0
     wordlist = wordlist_from_features(feats, wl_n) if wordlist_tsv and Path(wordlist_tsv).exists() else None
@@ -188,10 +188,10 @@ def _feat_vals(members, name, field):
 PROSE_LABELS = {"english_other": "British/Australian English", "spanish_l1": "Spanish-L1", "other_l1": "other-L1"}   # "the other X speakers here" must read as a phrase
 
 # Group-relative sentences (with/near/apart, typical/unusual, "your answers place you with") rest on the speaker's own
-# group only when it has >= OWN_MIN other members (TASKS 25; README principle 10: a median and MAD from 3-4 speakers is
-# close to arbitrary). Below that the family stands in, named as such; below FAMILY_MIN in the family, no group sentence
-# (the American reading pool only). A display rule: it withholds sentences, it changes no verdict (TASKS 26).
-OWN_MIN, FAMILY_MIN = 8, 8         # family raised 3 -> 8 (2026-12-10, Alex): the family must meet the same bar, or 4 British/Australian speakers still set 'typical/unusual'
+# group only when it has >= OWN_MIN other members (a median and MAD from 3-4 speakers is close to arbitrary). Below
+# that the family stands in, named as such; below FAMILY_MIN in the family, no group sentence (the American reading
+# pool only). A display rule: it withholds sentences, it changes no verdict.
+OWN_MIN, FAMILY_MIN = 8, 8         # the family must meet the same bar as the group, or 4 British/Australian speakers would set 'typical/unusual'
 # families: {group: (member groups, prose label, card label)}. GA (admin folds in) and british/other English are their own
 # family; the four Irish groups pool as "Irish". Learner groups have no family.
 _IRISH = {"irish_dublin", "irish_limerick", "irish_other", "irish_ulster"}
@@ -241,8 +241,8 @@ def group_pool(tag, S, group):
 
 def feature_placement(tag):
     """Distance from this speaker to each group on the feature matrix: passage features, standardised over the native
-    speakers (median/MAD), mean |delta| to each group's centroid over its other members -- the G3 placement
-    (passage/g3.py), which separated GA from other English 10/10 where set-centroid distance did not. {group: distance}."""
+    speakers (median/MAD), mean |delta| to each group's centroid over its other members -- the feature-space
+    placement (passage/g3.py, not in this repo), which separated GA from other English 10/10 where set-centroid distance did not. {group: distance}."""
     fs = _feature_space(tag)
     if fs is None: return {}
     import g3
@@ -272,7 +272,7 @@ def _feature_space(tag):
     return dict(Z=Z, med=med, mad=mad, feats=feats, names=names, i=i, groups_i=groups_i)
 
 
-# ---------------------------------------------------------------- uncertainty on the group distances (TASKS 25)
+# ---------------------------------------------------------------- uncertainty on the group distances
 BOOT_N, BOOT_SEED = 1000, 25     # draws; fixed seed so a rebuilt report is byte-identical
 
 
@@ -323,7 +323,7 @@ def top_set(groups, key="distance_ci", point="distance"):
     return top, [g for g in gs if g not in top], small
 
 
-RHOTIC_BAND = (250.0, 500.0)  # NURSE F3 drop in Hz: <= 250 non-rhotic, >= 500 rhotic (README; pool 2026-11-09: non-rhotic -190..+130, rhotic -520..-1210)
+RHOTIC_BAND = (250.0, 500.0)  # NURSE F3 drop in Hz: <= 250 non-rhotic, >= 500 rhotic (measured pool: non-rhotic -190..+130, rhotic -520..-1210)
 RHOTIC_UNITS = 2.0            # the full rhotic/non-rhotic gap in chart units: about one vowel moved to its neighbour's place and halfway on.
                               # One term among ten, weighted up because it is categorical. A judgment call. Drops beyond the band count
                               # the same, so depth differences among rhotic speakers (Ulster vs GA) do not reorder the rhotic groups.
@@ -344,7 +344,7 @@ def group_distances(tag, S, feats=None, passage_tsv=None):
     Set positions alone put a non-rhotic Sheffield speaker nearest the Irish groups (back GOOSE, narrow FACE/GOAT are
     Irish traits too); rhoticity is what separates those accents. The set-only figure stays as vowel_distance.
     feature_distance is the feature-space placement from feature_placement(). Sorted by distance.
-    distance_ci / feature_ci (schema 0.7, TASKS 25): 95 % percentile intervals from BOOT_N paired bootstrap draws that
+    distance_ci / feature_ci (schema 0.7): 95 % percentile intervals from BOOT_N paired bootstrap draws that
     resample both sides at once: the speaker's passage tokens within each set (the Lobanov frame, set centroids,
     rhoticity and the placement features recomputed from the draw, except the speaker's contrast separations, which
     stay fixed: see boot_vowel_and_features) and the group's members (speakers, with replacement). The native
@@ -374,7 +374,7 @@ def group_distances(tag, S, feats=None, passage_tsv=None):
                         vowel_distance=round(dv, 2), rhotic_gap=round(dr, 2) if dr is not None else None, feature_distance=fd.get(g)))
     if passage_tsv and out:
         boot_vowel_and_features(tag, passage_tsv, out, C, R)
-    return sorted(out, key=lambda d: d["distance"])     # ordered by vowel positions + r; the feature distance (G3 placement) is shown beside it and will order the card once validated below the GA-vs-rest level
+    return sorted(out, key=lambda d: d["distance"])     # ordered by vowel positions + r; the feature distance (feature_placement) is shown beside it and will order the card once validated below the GA-vs-rest level
 
 
 def boot_vowel_and_features(tag, passage_tsv, out, C, R):
@@ -442,7 +442,7 @@ def notes(rep):
     learner = is_learner(rep); spanish = is_spanish(rep)
     def name(s): return {"FLEECE":"the vowel of <i>see</i>","KIT":"the vowel of <i>sit</i>","DRESS":"the vowel of <i>bed</i>","TRAP":"the vowel of <i>cat</i>","STRUT":"the vowel of <i>cup</i>",
                          "LOT":"the vowel of <i>odd</i>","THOUGHT":"the vowel of <i>dawn</i>","FOOT":"the vowel of <i>good</i>","GOOSE":"the vowel of <i>food</i>"}[s]
-    # placements: against the speaker's own group when it has >= 3 other members, and against the American reading pool
+    # placements: against the speaker's own group (or its family; see group_pool), and against the American reading pool
     GP = rep.get("group_pool") or {}; gl = GP.get("label", ""); GS = GP.get("sets") or {}; GF = GP.get("features") or {}
     def gctx(name, mine, fmt="{:.0f}"):
         """' (others in your group: median M, range A–B, n = N; American median G)' for a diagnostic the group pool has."""
@@ -494,7 +494,7 @@ def notes(rep):
     if fs["FOOT"][2] >= 4 and fs["STRUT"][2] >= 4 and fs["separation"] is not None:
         out.append(f"<i>put</i> and <i>putt</i>: separation {fs['separation']}, p = {C['FOOT–STRUT']['perm_p']} against shuffled labels" + {"merged": " — one vowel; either a Northern-England-type merger or a rounded, raised STRUT.", "borderline": " — acoustically close.", "distinct": " — clearly distinct.", "insufficient": " — too few clean tokens to decide."}[fs["verdict"]])
     conflict("FOOT–STRUT", "put", "putt")
-    ga = rep.get("group") in ("ga", "admin")        # admin folds into GA for pools, so for wording too; regional glosses name a region only for speakers placed in it (log 2026-11-01: an Irish report read "American pre-nasal tensing")
+    ga = rep.get("group") in ("ga", "admin")        # admin folds into GA for pools, so for wording too; regional glosses name a region only for speakers placed in it (otherwise an Irish report reads "American pre-nasal tensing")
     pn = D["prenasal_trap"]
     if pn["prenasal"][2] >= 3 and pn["elsewhere"][2] >= 3 and pn["prenasal"][0] is not None:
         d = pn["elsewhere"][0] - pn["prenasal"][0]
@@ -644,7 +644,7 @@ def simple_view(rep, L):
         lv = listed("FOOT–STRUT", fs["verdict"]); vd = lv or fs["verdict"]
         feats.append({"merged": T["f_fs_close"], "borderline": T["f_fs_close"], "distinct": T["f_fs_distinct"], "insufficient": T["f_fs_unsure"]}[vd])
         if lv: feats.append(T["f_fs_conflict"].format(L=T["v_" + lv], P=T["v_" + fs["verdict"]]))
-    ga = rep.get("group") in ("ga", "admin"); n_ = "" if ga else "_n"      # regional wording only for speakers placed in that region (log 2026-11-01)
+    ga = rep.get("group") in ("ga", "admin"); n_ = "" if ga else "_n"      # regional wording only for speakers placed in that region
     pn = D["prenasal_trap"]
     if not learner and pn["prenasal"][2] >= 3 and pn["elsewhere"][2] >= 3 and pn["prenasal"][0] is not None:
         d_ = pn["elsewhere"][0]-pn["prenasal"][0]
@@ -928,7 +928,7 @@ def main():
     rep["caveats"] = CAVEATS
     # when this speaker's own recordings were last processed: the token tables change only then (a --refresh-reports
     # pass rewrites every report but not the tables), so the site can tell a new recording still waiting from one
-    # already in the report (TASKS 31c; read by upload.php's whoami)
+    # already in the report (the site's whoami answer reads it)
     import datetime as _dt
     rep["processed_at"] = _dt.datetime.fromtimestamp(max(os.path.getmtime(f) for f in (a.passage, a.mono) if f), _dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+00:00")
     (out/"report.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False))

@@ -20,7 +20,7 @@ BAD_NEXT = {"ɹ","ɫ","ɚ","ɝ"}; BAD_PREV = {"ɹ"}
 ORDER = ["FLEECE","KIT","DRESS","TRAP","STRUT","LOT","THOUGHT","FOOT","GOOSE"]
 
 
-# The speaker's normalisation frame (TASKS 24, 2026-12-10). "tokens": Lobanov mean/SD over every kept token, as before.
+# The speaker's normalisation frame. "tokens": Lobanov mean/SD over every kept token (the original frame).
 # "setmean": each of the nine monophthong sets (ORDER) with >= 3 tokens weighted equally -- mean = mean of the set means,
 # SD = the SD of that equal-weight mixture (sqrt of between-set-mean variance + mean within-set variance), so the z scale
 # stays the one every z threshold was set on. "setmean_between": SD of the set means alone (the literal reading; it drops
@@ -28,9 +28,9 @@ ORDER = ["FLEECE","KIT","DRESS","TRAP","STRUT","LOT","THOUGHT","FOOT","GOOSE"]
 # frame shifts when the guards drop most of one set (one speaker: 9 of 24 FLEECE kept) and spans whatever else was kept
 # (diphthongs, r-sets, happY), while the LibriSpeech pool's frame spans the nine monophthongs only. One switch for every
 # caller (features.Space, report.py, separations, the native pool and the chart frame) so z values stay comparable.
-# Default "setmean" from 2026-12-10 (Alex's decision on the TASKS 24 comparison: test-retest worst set 0.53 -> 0.25 z,
-# a 60 % FLEECE loss moves the other sets 0.012 z instead of 0.12, contrast verdicts unchanged); AC_NORM=tokens restores
-# the old frame.
+# Default "setmean": against "tokens" it halved the worst test-retest set shift (0.53 -> 0.25 z), and a 60 % FLEECE
+# loss moves the other sets 0.012 z instead of 0.12, with contrast verdicts unchanged. AC_NORM=tokens restores the
+# token frame.
 NORM = os.environ.get("AC_NORM", "setmean")
 
 

@@ -6,13 +6,13 @@ Pull recordings (and the live token store) from the server using the admin token
     python collect/pull_recordings.py --tokens-only    # just refresh the local token store from the server
 
 Only downloads files that are missing or whose size differs. Also refreshes the
-local collect-tokens.json from the server's copy, so build_site.py never
-overwrites links minted through invite.php or join.php.
+local collect-tokens.json from the server's copy, so a local tool that later
+uploads the store never overwrites sign-up links minted on the site.
 
-refresh_tokens() is importable: build_site.py, make_tokens.py and ops/sync.sh
-call it before they read or ship the local store, so the laptop's copy is
+refresh_tokens() is importable: the site's build and deploy tools (not in this
+repo) call it before they read or ship the local store, so the local copy is
 brought up to date at every point of use. The direction is always server ->
-laptop; nothing here ever writes the server's store.
+local; nothing here ever writes the server's store.
 """
 import json, os, sys, urllib.request, urllib.parse
 from pathlib import Path
@@ -88,7 +88,7 @@ def main():
             print(f"  {f['path']}  {f['bytes']/1048576:.1f} MB")
         except Exception as e:
             print(f"  FAILED {f['path']}: {e}")
-    # live token store -> local, so the mirror never clobbers server-minted links
+    # live token store -> local, so a later upload of the local store never clobbers server-minted links
     ok, msg = refresh_tokens(quiet=True)
     print(f"{got} new file(s) -> {DEST}; {msg}")
 

@@ -4,8 +4,7 @@ Score a passage v3 recording: lexical-set vowel measurements, duration-model
 check, accent diagnostics, alignment quality.
 
     micromamba run -n aligner python passage/score_passage3.py \
-        --wav passage/v3run/corpus/admin/passage3_admin.wav \
-        --grid passage/v3run/aligned/admin/passage3_admin.TextGrid [--gate g1-style.tsv]
+        --wav UTT.wav --grid UTT.TextGrid [--gate gate.tsv] [--out tokens_UTT.tsv]
 
 Set membership comes from check_passage3.lexset (dictionary vowel + word lists),
 so the measured tokens are exactly the ones the checker counted. Measurement is
@@ -42,8 +41,8 @@ def stable_estimate(fmts, s, e):
     Unstable when the winning window itself disagrees by > 200 Hz F1 / > 400 Hz F2, when fewer than 3 ceilings are
     usable, or when the grid is bimodal with no clear majority (< 60% of usable ceilings within 300 Hz F2 of the
     estimate). A swap at 1-2 of 7 ceilings, or a smooth ceiling drift, no longer discards the token; a 3-vs-4 split
-    still does, because then the data really cannot say. (Before 2026-09-18: 3 fixed ceilings, drop on any
-    disagreement: ~9% of women's tokens dropped vs 2-6% of men's.) Returns (f1, f2, f3, f1_spread, f2_spread, unstable, best_index)."""
+    still does, because then the data really cannot say. (The simpler rule, 3 fixed ceilings and drop on any
+    disagreement, dropped ~9% of women's tokens vs 2-6% of men's.) Returns (f1, f2, f3, f1_spread, f2_spread, unstable, best_index)."""
     est = []
     for fm in fmts:
         f1c, f2c, f3c = [], [], []
@@ -76,8 +75,8 @@ def stable_estimate(fmts, s, e):
 def measure_span(fmts, pit, f0med, lset, s, e):
     """Every measurement of one vowel span [s, e]: the majority-of-ceilings estimate, the 20/80% trajectory, F0, and
     the plausibility guards. One function for the first pass and for spans re-cut from the frame model, so a rescued
-    token gets exactly the same checks as any other (before 2026-11-09 rescued tokens were re-estimated by
-    stable_estimate alone: no guards, and 20/80% points and F0 left over from MFA's collapsed 20 ms interval)."""
+    token gets exactly the same checks as any other (re-estimating a rescued token with stable_estimate alone would skip
+    the guards and keep 20/80% points and F0 from MFA's collapsed 20 ms interval)."""
     f1_est, f2_est, f3_est, f1_spread, f2_spread, unstable, best = stable_estimate(fmts, s, e)
     fm_best = fmts[best]
     def frm(t):
@@ -115,8 +114,8 @@ def measure_all(wav, phones, words):
     # ceilings whose F1/F2 medians agree best are chosen (Escudero-style stability selection) and their median is
     # the estimate; the spread within that window is the stability check. A pole swap at some ceilings but not
     # others -- the usual failure on high-F0 voices -- no longer discards the token; a swap present at every
-    # ceiling still does. (Before 2026-09-18: three fixed ceilings, median of all, drop on any disagreement;
-    # that dropped ~9% of women's tokens vs 2-6% of men's.)
+    # ceiling still does. (The simpler rule, three fixed ceilings, median of all and drop on any disagreement,
+    # dropped ~9% of women's tokens vs 2-6% of men's.)
     base = 5000.0 if f0med <= 155 else 5500.0          # Praat's male / female defaults; the grid spans ±750 Hz around them
     CEILS = [base + k * 250.0 for k in range(-3, 4)]
     fmts = [snd.to_formant_burg(time_step=0.005, max_number_of_formants=int(os.environ.get("AC_NFORM", 0)) or 5, maximum_formant=c,
@@ -162,8 +161,8 @@ def main():
     if a.gate:
         for r in csv.DictReader(open(a.gate), delimiter="\t"):
             gate[round(float(r["mfa_s"]), 3)] = (max(abs(float(r["d_start_ms"])), abs(float(r["d_end_ms"]))), float(r["ssl_s"]), float(r["ssl_e"]))
-    # MFA collapses some vowels (FOOT above all) to its 20 ms minimum -- the degenerate-interval
-    # signature from Test 1. Where the frame model gives the same slot a plausible span, take that
+    # MFA collapses some vowels (FOOT above all) to its 20 ms minimum, a degenerate interval
+    # with nothing to measure. Where the frame model gives the same slot a plausible span, take that
     # span and re-measure; otherwise apply the disagreement gate as usual.
     rescued = 0
     for t in toks:

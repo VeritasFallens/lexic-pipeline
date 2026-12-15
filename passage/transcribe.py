@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
 Transcribe a spontaneous recording (monologue) with Whisper so it can be
-force-aligned like a passage. Design stage 2 for monologues: ASR is the transcript.
+force-aligned like a passage. Free speech has no script, so the ASR output is the transcript.
 
-    micromamba run -n ssl-cuda python passage/transcribe.py --wav X.wav --out-dir passage/v3run/corpus_mono/<tag>
+    micromamba run -n ssl-cuda python passage/transcribe.py --wav X.wav --out-dir passage/v3run/speakers/<tag>/mono/<utt>
 
 Writes <stem>.txt (readable), <stem>.lab (lowercase words, apostrophes kept, for
 MFA), <stem>.whisper.json (segments + word timestamps + per-word probability),

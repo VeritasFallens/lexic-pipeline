@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Within-speaker contrast separations from scored passage tokens, in the speaker's
-own Lobanov space (F1, F2 z-scored over all their clean vowel tokens), as
+own Lobanov space (F1, F2 z-scored in the place_sets.NORM frame), as
 Mahalanobis distance between the two set clusters under pooled covariance.
 Compared with the LibriSpeech native pool computed the same way (test3/vowels.tsv).
 
@@ -29,7 +29,7 @@ def sep(a, b):
 
 
 def lobanov(points):
-    m, s = P.frame(points)     # the shared frame switch (place_sets.NORM, TASKS 24); Mahalanobis separations are unchanged by it
+    m, s = P.frame(points)     # the shared frame switch (place_sets.NORM); Mahalanobis separations are unchanged by it
     by = defaultdict(list)
     for (st, p) in points: by[st].append((np.array(p) - m) / s)
     return by

@@ -1,4 +1,4 @@
-"""GOAT / FACE paths for the vowel-chart tour (TASKS 31a) -> collect/public/tour-paths.json.
+"""GOAT / FACE paths for the vowel-chart tour -> collect/public/tour-paths.json.
 
 Run from the repo root:  python3 passage/tour_paths.py
 Rerun as the pool grows; prints the solve error per path and a GA monophthong round-trip check.
@@ -9,7 +9,7 @@ speakers; a region is used only with >= 3 such speakers. z -> Hz of the synth's 
 vowelFormants over the 9 GA keyword positions) -> grid-solve chart x, y at an assumed lip rounding r (below).
 Literature paths: published Hz (male speakers -> low voice as is) solved the same way, or, where no verifiable
 numbers were found, the IPA chart positions of the standard transcription. JSON carries region labels only.
-Why 20/80 and not 10/90 (checked 2026-12-14 on the 7 GA speakers with local audio, log "Pool glides at 10/90 %"):
+Why 20/80 and not 10/90 (checked on the 7 GA speakers with local audio):
 the 10/90 % points give the same glide length (GOAT x1.03, FACE x0.94; the outer tenths turn back toward the
 neighbouring consonants), and Hillenbrand et al. 1995's 45 men in /hVd/ give GA GOAT and FACE paths of the same
 length on this chart (0.16, 0.17 vs the pool's 0.19, 0.14). GA's short arrow is the accent, not the method.
@@ -112,8 +112,8 @@ lit("goat_ssbe", "GOAT", "glide", L("Southern British", "inglés británico del 
     "Estimate, tuned by ear; transcribed [əʊ] as in Roach 2004 (JIPA 34)",   # British English: Received Pronunciation
     "https://doi.org/10.1017/S0025100304001768",
     # no published Hz values could be checked (Ferragne & Pellegrino 2010 is paywalled), so these are reasonable
-    # adult-male guesses (Alex, 2026-12-14: guess, then tune by ear). A fronted [əʉ] ending (F2 rising to ~1550 Hz,
-    # Kerswill & Torgersen 2008) was tried first; Alex preferred the [əʊ] ending, back and rounded:
+    # adult-male guesses, then tuned by ear. A fronted [əʉ] ending (F2 rising to ~1550 Hz, Kerswill & Torgersen 2008)
+    # was tried first; the [əʊ] ending, back and rounded, was chosen by ear:
     # F1 540 -> 400 Hz, F2 1300 -> 1050 Hz, lips .2 -> .6
     hz=[(540, 1300, .2), (400, 1050, .6)])
 # Cox & Palethorpe give GOAT only as a trajectory in a Bark plot (Figure 2, 5 young Sydney men, /hV/); ends read off
@@ -124,7 +124,7 @@ lit("goat_au", "GOAT", "glide", L("Australian", "inglés australiano"), "əʉ", 
     hz=[(bark_hz(5.7), bark_hz(9.5), R_GOAT_FRONTED[0]), (bark_hz(4.0), bark_hz(11.0), R_GOAT_FRONTED[1])])
 # Williams 2013 (PhD thesis, Sheffield), Table 4.6: GOAT of 9 Sheffield men, fVf in a carrier sentence, geometric
 # means F1 500 / 419 Hz, F2 1179 / 1051 Hz at 25 % / 75 %; held here as the mean of the two, like Limerick's 20/80.
-# (Before 2026-12-14: the IPA chart's [o] at x = 1, far backer than any measured northern GOAT.) Cross-check: Watt &
+# (Not the IPA chart's [o] at x = 1, which is far backer than any measured northern GOAT.) Cross-check: Watt &
 # Tillotson 1999 (Bradford, Table 2) give F2 - F1 505.5 and 623.0 Hz for their two men; with F1 read off their Figures
 # 6 and 8 (~560, ~470 Hz) that lands at x 0.67, the same as here.
 lit("goat_nengland", "GOAT", "steady", L("Sheffield", "Sheffield"), "oː", None,

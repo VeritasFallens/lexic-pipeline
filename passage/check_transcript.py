@@ -9,7 +9,7 @@ extras (recognised words that are not in the story, as a fraction of the story's
 the recording matches best -- catches someone reading the wrong part). Accented speech lowers coverage a little; a wrong
 text, a half-read part or silence lowers it a lot. Flags: a part with coverage < 0.75 or extras > 0.5, or a best_part that
 is not the part itself. Writes passage/v3run/speakers/<tag>/transcript_check.json and prints a one-line summary.
-Thresholds are provisional; see the log for the calibration on the first 13 speakers.
+Thresholds are provisional: calibrated on the first 13 speakers.
 """
 import difflib, json, os, re, sys
 from pathlib import Path

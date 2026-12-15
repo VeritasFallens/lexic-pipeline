@@ -1,4 +1,4 @@
-/* lexic.live shared page helpers (TASKS 30). Load after /collect/session.js.
+/* lexic.live shared page helpers. Load after /collect/session.js.
 
      Site.lang                 "en" | "es": ?lang= in the URL wins (and is remembered), else the device's choice
      Site.i18n({en:{…}, es:{…}}) -> t(key, ...args); a value may be a function of args; missing Spanish falls back to

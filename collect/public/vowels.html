@@ -29,7 +29,7 @@
   details p { margin: 8px 0; color: var(--ink); font-size: .92rem; max-width: 70ch; }
   #warn { color: #a3261b; }
   .hidden { display: none; }
-  /* guided tour (TASKS 31b): a card in the side column (below the chart on a phone); body.touring hides the intro */
+  /* guided tour: a card in the side column (below the chart on a phone); body.touring hides the intro */
   .touring #intro, .touring #tourGo, .touring .more { display: none; }   /* during the tour: the chart and the lips only */
   #tourGo { margin-top: 10px; }
   .tpaths .wrap > .card:first-child { position: sticky; top: 0; z-index: 1; }   /* stops 3-4: the chart stays in view while path buttons scroll */
@@ -249,7 +249,7 @@ for (const [name, a, b] of GLIDES) {
   const btn = document.createElement("button"); btn.textContent = name; $("glides").append(btn); btn.onclick = () => glide([a, b]);
 }
 
-// ---------------------------------------------------------------- guided tour (TASKS 31b). Stops 0-5; on until skipped or finished
+// ---------------------------------------------------------------- guided tour. Stops 0-5; on until skipped or finished
 // (localStorage vowel_tour = "done"); ?tour=1 restarts it. Stops 3-4 read tour-paths.json (chart coords for the low
 // voice; vowelFormants scales them like any point) and are skipped if it is missing. Schema: passage/tour_paths.py.
 const store = v => { try { if (v) localStorage.setItem("vowel_tour", v); return localStorage.getItem("vowel_tour"); } catch (e) { return ""; } };

@@ -3,7 +3,7 @@
 
 Counts stressed target-vowel tokens per condition and flags OOV words. Contexts
 that wreck formant measurement -- adjacent /ɹ ɫ ɚ ɝ/ -- are counted separately,
-because test3/extract_vowels.py filters them out and they do not count toward
+because the vowel extraction filters them out and they do not count toward
 coverage.
 """
 import re, sys

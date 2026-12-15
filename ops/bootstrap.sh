@@ -20,7 +20,7 @@ cat > /opt/accent/run.sh <<'RUN'
 # passed since the last full pass (safety net). Then a heartbeat to the site and an optional HEARTBEAT_URL ping.
 cd /opt/accent/tree || exit 1
 [ -f /opt/accent/env ] && . /opt/accent/env
-QUIET=${QUIET:-180}; FORCE_EVERY=${FORCE_EVERY:-14400}; STARVE=${STARVE:-900}   # STARVE: run anyway if the list changed and the last pass is older than this, even while uploads keep coming (log 2026-11-01)
+QUIET=${QUIET:-180}; FORCE_EVERY=${FORCE_EVERY:-14400}; STARVE=${STARVE:-900}   # STARVE: run anyway if the list changed and the last pass is older than this, even while uploads keep coming
 STATE=/opt/accent/state; mkdir -p $STATE
 decide=$(python3 - "$QUIET" "$FORCE_EVERY" "$STATE" "$STARVE" <<'PY'
 import calendar, json, sys, time, urllib.request, urllib.parse, hashlib, os
@@ -36,7 +36,7 @@ digest = hashlib.sha1("\n".join(files).encode()).hexdigest()
 newest = max((f["mtime"] for f in lst.get("files", []) if f["path"].endswith(".wav")), default="")
 last = open(f"{state}/digest").read().strip() if os.path.exists(f"{state}/digest") else ""
 last_pass = float(open(f"{state}/last_pass").read()) if os.path.exists(f"{state}/last_pass") else 0
-age = time.time() - calendar.timegm(time.strptime(newest[:19], "%Y-%m-%dT%H:%M:%S")) if newest else 1e9   # mtime is UTC: timegm, never mktime (which reads it as local time; with the host on America/Los_Angeles the old mktime+timezone form overstated the age by an hour in daylight time, so the quiet period never held -- log 2026-10-07)
+age = time.time() - calendar.timegm(time.strptime(newest[:19], "%Y-%m-%dT%H:%M:%S")) if newest else 1e9   # mtime is UTC: timegm, never mktime (which reads it as local time; on a host in daylight saving time a mktime+timezone form overstates the age by an hour, so the quiet period never holds)
 deleted = lst.get("deleted", [])
 if time.time() - last_pass > force_every: print("run periodic")
 elif digest != last and age >= quiet: print("run new")
