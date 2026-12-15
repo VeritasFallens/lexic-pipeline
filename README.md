@@ -75,3 +75,7 @@ The build downloads its own models (the MFA acoustic model and dictionary, chars
 - [charsiu](https://github.com/lingjzhu/charsiu) frame-classification model
 - [Whisper](https://github.com/openai/whisper)
 - `test3/vowels.tsv`: vowel measurements from [LibriSpeech](https://www.openslr.org/12) speakers (CC BY 4.0), used as the native reference pool
+
+## License
+
+The code is MIT (see `LICENSE`). `test3/vowels.tsv` is derived from LibriSpeech and stays under its CC BY 4.0 licence.
