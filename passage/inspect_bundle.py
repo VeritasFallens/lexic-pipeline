@@ -52,7 +52,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]; V = ROOT / "passage/v3run"; SPK = V / "speakers"
 SCHEMA = "accent-coach-inspect/0.1"
-SCRATCH = Path("/tmp/claude-1000/s/203084537992/scratchpad/item23")
+SCRATCH = V / "inspect"                       # default output when --out is not given; the pipeline always passes --out
 STEP, FLOOR, CEIL, JUMP_ST = 0.01, 60, 400, 7.0
 
 try:
